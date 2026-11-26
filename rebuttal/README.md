@@ -34,3 +34,49 @@ records `detected_index` for the rejected candidate and `start_index` for the
 first answer-blind token. Both indices are zero-based. The event logs the first
 replacement token, and every output token from `start_index` onward is sampled
 from the answer-blind branch.
+
+## DeepMath Server Run
+
+Use a Python 3.10+ environment on the GPU server. From the repository root,
+install the package and confirm that PyTorch can see CUDA.
+
+```bash
+python -m pip install -e ./RIGOR
+python -c 'import torch; print(torch.__version__, torch.cuda.is_available())'
+```
+
+Upload `train_DeepMath_beyond_leakage.jsonl` and `detector_config_new.json`.
+Set the paths below to their locations on the server. `MODEL` can be either
+the Hugging Face model ID or a local model directory. Select the detector key
+for the same model and domain as the RIGOR run.
+
+```bash
+DATA=/path/to/train_DeepMath_beyond_leakage.jsonl
+DETECTOR=/path/to/detector_config_new.json
+MODEL=Qwen/Qwen3-4B
+MODEL_KEY=Qwen3-4B-math
+export CUDA_VISIBLE_DEVICES=0,1
+
+COMMON_ARGS=(
+  --input "$DATA" --input-format deepmath
+  --model "$MODEL" --model-key "$MODEL_KEY" --detector-config "$DETECTOR"
+  --device auto --dtype bfloat16
+  --max-new-tokens 2048 --temperature 0.7 --top-p 1.0 --seed 42
+)
+
+python -m rebuttal.generate_answer_blind "${COMMON_ARGS[@]}" \
+  --output rebuttal/output/deepmath-answer-blind.jsonl
+
+python -m RIGOR.rigor.generation.generate "${COMMON_ARGS[@]}" \
+  --output rebuttal/output/deepmath-rigor.jsonl
+```
+
+For a smoke test, append `--limit 1` and use a separate output path. Match
+the decoding settings to those of the original run if comparing with
+previously generated responses. `--overwrite` replaces an existing output file.
+
+With `--input-format deepmath`, the clean prompt is `question` and the
+privileged prompt appends ` Given the ground truth answer is {ground_truth}.`.
+The output contains fresh generation fields, the source question and ground
+truth, and the original `sample_index` when present. Use `sample_index` to
+pair outputs across methods.

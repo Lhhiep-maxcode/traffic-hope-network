@@ -43,6 +43,12 @@ def parse_args(description=__doc__):
         default=True,
     )
     parser.add_argument("--local-files-only", action="store_true")
+    parser.add_argument(
+        "--input-format",
+        choices=["auto", "deepmath"],
+        default="auto",
+        help="Use DeepMath question and ground-truth fields to build fresh prompts.",
+    )
     parser.add_argument("--question-field", default="question")
     parser.add_argument("--answer-field", default="ground_truth")
     parser.add_argument("--max-new-tokens", type=int, default=2048)
@@ -73,7 +79,21 @@ def read_jsonl(path: Path):
                 yield json.loads(line)
 
 
-def prepare_prompt(row: dict, args) -> dict:
+def prepare_prompt(row: dict, args, *, input_format="auto") -> dict:
+    if input_format == "deepmath":
+        question = row.get(args.question_field)
+        answer = row.get(args.answer_field)
+        if not isinstance(question, str) or not question.strip():
+            raise ValueError(f"{args.question_field!r} must be a nonempty string.")
+        if type(answer) not in (str, int, float) or not str(answer).strip():
+            raise ValueError(f"{args.answer_field!r} must be a nonempty string or number.")
+        context = f"Given the ground truth answer is {answer}"
+        return {
+            "clean_prompt": question,
+            "privileged_context": context,
+            "privileged_prompt": f"{question} {context}.",
+        }
+
     if "prompt_wo_answer" in row and "privileged_context" in row:
         clean_prompt = str(row["prompt_wo_answer"])
         context = str(row["privileged_context"])
@@ -145,7 +165,11 @@ def main(*, generator_cls=LeakageSafeGenerator, description=__doc__):
     for index, row in enumerate(rows):
         if args.limit is not None and index >= args.limit:
             break
-        prompt = prepare_prompt(row, args)
+        sample_index = index
+        if args.input_format == "deepmath":
+            sample_index = row.get("sample_index", index)
+            row = {field: row.get(field) for field in (args.question_field, args.answer_field)}
+        prompt = prepare_prompt(row, args, input_format=args.input_format)
         result = generator.generate(
             clean_prompt=prompt["clean_prompt"],
             privileged_prompt=prompt["privileged_prompt"],
@@ -157,7 +181,7 @@ def main(*, generator_cls=LeakageSafeGenerator, description=__doc__):
             args.output,
             {
                 **row,
-                "sample_index": index,
+                "sample_index": sample_index,
                 "prompt_wo_answer": prompt["clean_prompt"],
                 "prompt_w_answer": prompt["privileged_prompt"],
                 "privileged_context": prompt["privileged_context"],
