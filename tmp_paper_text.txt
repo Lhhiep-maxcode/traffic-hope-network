@@ -1,0 +1,204 @@
+Answers as Guidance, Not Shortcuts: Ground-Truth-Guided Reasoning
+Data Generation
+Anonymous ACL submission
+001 Abstract plicit reasoning processes, while obtaining human- 043
+written rationales or distilling them from stronger 044
+002 Many reasoning datasets provide verified an- teacher models can be costly (Li et al., 2025). 045
+003 swers but lack explicit reasoning traces. While
+A natural approach is to use the available ground- 046
+004 ground-truth answers can guide the generation
+005 of high-quality rationales, direct conditioning truth answer to guide rationale generation. STaR 047
+006 risks producing traces that reveal or improperly (Zelikman et al., 2022), for example, introduces 048
+007 depend on the answer. We introduce RIGOR, rationalization, in which the correct answer is pro- 049
+008 a data-generation framework that uses ground- vided to the model when its initial reasoning fails, 050
+009 truth answers as temporary guidance while mit- allowing previously unsolved examples to con- 051
+010 igating their direct influence during decoding. tribute to subsequent self-training. More broadly, 052
+011 RIGOR maintains synchronized answer-guided
+outcome information has been used to select or 053
+012 and question-only branches, monitors answer-
+013 token influence, and, when potential depen- guide reasoning trajectories in self-training frame- 054
+014 dence is detected, rolls back and regenerates works (Zhang et al., 2024). Ground-truth answers 055
+015 the affected reasoning from the question-only therefore provide an inexpensive and informative 056
+016 branch. This enables the model to benefit from signal for constructing reasoning supervision. 057
+017 answer guidance without treating the answer as However, answer guidance creates a fundamen- 058
+018 a shortcut. Across mathematical, scientific, log- tal tension: a model that observes the target answer 059
+019 ical, and multi-hop reasoning tasks, supervised while generating a rationale may learn to rational- 060
+020 fine-tuning on only 1K–2K RIGOR-generated
+ize toward a known conclusion rather than derive 061
+021 examples consistently improves performance,
+022 including gains of up to 14 points on MATH for it from the question. Consequently, a generated 062
+023 DeepSeek-R1-Distill-Qwen-14B. These results trace may reach the correct answer while relying on 063
+024 show that verified answers can provide effec- information that would be unavailable during ordi- 064
+025 tive supervision for reasoning data generation nary inference. This problem cannot necessarily be 065
+026 without requiring stronger teacher models or identified through final-answer correctness alone. 066
+027 human-written rationales. Prior work has shown more generally that correct 067
+1 Introduction outcomes do not guarantee correct intermediate 068
+028
+reasoning (Lightman et al., 2023; Lee et al., 2025). 069
+029 Large language models (LLMs) have achieved sub- More recently, Lee et al. (2026) provide controlled 070
+030 stantial progress on tasks requiring multi-step rea- evidence that answer-conditioned chains of thought 071
+031 soning, with explicit reasoning traces playing an can degrade subsequent reasoning distillation de- 072
+032 increasingly important role in post-training (Plaat spite passing correctness filtering, suggesting that 073
+033 et al., 2025). Recent approaches improve reason- answer-conditioned rationalization can introduce 074
+034 ing capabilities by training models on generated undesirable shortcuts into reasoning supervision. 075
+035 solutions, using techniques such as self-training, re- A straightforward solution is to generate reason- 076
+036 jection sampling, process supervision, and reason- ing without exposing the answer. However, doing 077
+037 ing distillation (Feng et al., 2025). These methods so discards potentially useful guidance from the 078
+038 have shown that high-quality reasoning traces can ground truth. Answers can constrain the solution 079
+039 provide effective supervision beyond final-answer space, steer generation away from unsuccessful 080
+040 labels alone. However, constructing such traces re- trajectories, and potentially elicit reasoning behav- 081
+041 mains challenging: many existing datasets contain iors that the model does not reliably produce under 082
+042 questions paired with verified answers but lack ex- standard answer-blind inference. This motivates 083
+1
+
+Figure 1: Comparison of reasoning data generation paradigms. Unlike answer-blind generation or outcome-filtered
+answer guidance, RIGOR uses ground-truth answers as temporary guidance while detecting and mitigating their
+direct influence during decoding.
+084 the central question of our work: Can ground- • We demonstrate across diverse reasoning tasks 115
+085 truth answers guide reasoning generation with- that a small amount of RIGOR-generated 116
+086 out becoming shortcuts in the resulting reason- data provides effective reasoning supervision 117
+087 ing traces? without requiring stronger teacher models or 118
+088 In this study, we introduce RIGOR, a frame- human-written rationales. 119
+089 work for ground-truth-guided reasoning data gen-
+2 Related Works
+120
+090 eration that uses answers as temporary guidance
+091 while mitigating their direct influence during de- 3 Preliminaries 121
+092 coding. RIGOR maintains two synchronized gen-
+4 Method
+122
+093 eration branches: an answer-guided branch condi-
+094 tioned on the ground-truth answer and a question- Our method involves 2 main phases, including ... 123
+095 only branch that does not observe it. During gen- The attention-based leakage detector is ... using 124
+096 eration, RIGOR monitors the influence of answer config from the model itself, which requires to be 125
+097 tokens. When potential answer dependence is de- calibrated to findout the most suitable head and 126
+098 tected, the framework rolls back the affected gen- layer for leakage detecting. Dual-branch genera- 127
+099 eration and regenerates it from the question-only tion .... 128
+100 branch before continuing. Rather than accepting
+101 answer-conditioned rationales unchanged or remov- 4.1 Attention-Based Leakage Detector 129
+102 ing answer guidance entirely, RIGOR selectively As discussed in Section 3, not all layer-head 130
+103 intervenes during generation to retain useful guid- pairs are equally informative for leakage detection. 131
+104 ance while limiting direct answer dependence. Our Therefore, we first calibrate the detector to select 132
+105 main contributions are: the layer-head pairs that are most sensitive to leak- 133
+age behavior. 134
+106 • We formulate ground-truth-guided reasoning Let q denote the original question and let c 135
+107 generation as a trade-off between exploiting denote the privileged ground-truth context. The 136
+108 answers as useful guidance and preventing answer-guided prompt is 137
+109 them from becoming reasoning shortcuts.
+x = Chat_Template(q ⊕ c), 138
+110 • We introduce RIGOR, an online generation where ⊕ denotes string concatenation after chat- 139
+111 framework combining synchronized answer- template rendering. Let y = (y 1 , . . . , y T ) be the 140
+112 guided and question-only decoding with generated tokens. The detector aims to identify 141
+113 answer-influence monitoring and rollback- response token positions whose generation is ab- 142
+114 based regeneration. normally influenced by the privileged context c. 143
+2
+
+144 After tokenization, let C ⊆ {1, . . . , |x|} be the where K equals to 5 in our implementation. The 184
+145 set of prompt-token indices corresponding to the final per-sample head score is therefore 185
+146 privileged context. For each layer ℓ and attention
+(cid:40)
+(ℓ,h)
+147 head h, the model produces an attention matrix. For s(ℓ,h) = s leak , if ∥z∥ 1 > 0, 186
+148 each generated token y t , we measure how strongly s ( n ℓ o , n h l ) eak , if ∥z∥ 1 = 0.
+149 it attends to the privileged context. Specifically,
+150 for layer ℓ and head h, we measure the attention Averaging over N calibration examples gives 187
+151 mass assigned by output token y t to the privileged the global utility S ℓ,h of each head: 188
+152 context span by summing the attention weights
+1 1 5 5 3 4 over C: r t (ℓ,h) = (cid:88) A ( t, ℓ j ,h) , S ℓ,h = N 1 (cid:88) N s ( i ℓ,h) . 189
+i=1
+j∈C
+155 where A ( t, ℓ j ,h) denotes the attention weight from y t We then choose the top-k layer-head pairs having 190
+156 to the privileged-context token at position j. Thus, highest S ℓ,h score as most useful layer-head pairs 191
+157 each indexed attention component (ℓ, h) produces a for detector 192
+158 one-dimensional privileged-context attention-mass
+159 vector, whose entries represent the influence of the H k = TopK (ℓ,h) S ℓ,h . 193
+160 privileged context on the generated tokens.
+Given a candidate head set H k , the detector com- 194
+(cid:16) (cid:17)
+161 r(ℓ,h) = r 1 (ℓ,h) , . . . , r T (ℓ,h) ∈ [0, 1]T . bines their answer-influence signals into a single 195
+leakage score vector using their average scores as 196
+162 For efficient leakage detection, a useful weights, such that higher-scoring layer–head pairs 197
+163 layer–head pair should assign high attention mass contribute more to the aggregated result: 198
+164 to the privileged context for leakage tokens while
+(cid:80) (ℓ,h)
+165 assigning low attention mass for non-leakage to- (ℓ,h)∈H S ℓ,h r t
+166 kens. Accordingly, each response in the calibration g t = (cid:80) k S + ϵ . 199
+(ℓ,h)∈H ℓ,h
+167 dataset is annotated with leakage spans using a k
+168 strong judge model, Qwen3.5-397B-A17B. These As the attention-mass vector is very noisy and 200
+169 annotated spans are then converted into an ideal fluctuates heavily up and down in the leakage zone, 201
+170 binary token-level target vector: max-pooling operation is used to smoothify the 202
+z = (z , . . . , z ) ∈ {0, 1}T vector. 203
+1 T
+171 (cid:40) 1, if y belongs to a leakage span, g˜ t = max g τ . 204
+z = t τ∈[t−⌊m/2⌋, t+⌈m/2⌉−1]
+t
+0, otherwise.
+For each pair (k, m), we measure how closely g˜ 205
+172 Each layer-head pair is therefore scored by the matches the ideal leakage mask on held-out calibra- 206
+173 cosine similarity between its attention signal and tion data. Leakage samples are scored by cos(g˜, z), 207
+174 the ideal leakage mask: while non-leakage samples again receive the neg- 208
+⟨r(ℓ,h), z⟩ ative top-5 peak penalty. The pair (k⋆, m⋆) is se- 209
+175 s ( le ℓ a ,h k ) = cos(r(ℓ,h), z) = ∥r(ℓ,h)∥ ∥z∥ + ϵ . lected automatically to maximize the mean calibra- 210
+2 2 tion score, using the median score and then smaller 211
+176 However, calibration data may also contain non- windows and smaller k as tie-breakers. 212
+177 leakage responses, for which z = 0. In this case, Finally, a scalar threshold θ converts the detector 213
+178 cosine similarity is not a meaningful objective. A signal into a binary leakage prediction: 214
+179 good detector should remain quiet on such exam-
+180 ples, so s (ℓ,h) penalizes pairs that produce large zˆ t = I[g˜ t ≥ τ ]. 215
+nonleak
+181 spurious peaks as following:
+In our implementation, τ is tuned automatically on 216
+182 s (ℓ,h) = −TopKMean(r(ℓ,h), K) validation set to balance span-level precision and re- 217
+nonleak
+1 (cid:88) call under a minimum recall constraint, since miss- 218
+183 = − K u, ing leakage is more harmful than over-triggering 219
+u∈TopK(r(ℓ,h),K) repair. 220
+3
+
+221 4.2 Leakage-Safe Dual-Branch Generation
+References
+222
+223 Sicheng Feng, Gongfan Fang, Xinyin Ma, and Xinchao
+224 Wang. 2025. Efficient reasoning models: A survey.
+225 Trans. Mach. Learn. Res., 2025.
+226 Jaehyeok Lee, Keisuke Sakaguchi, and JinYeong Bak.
+227 2025. Self-training meets consistency: Improving
+228 LLMs’ reasoning with consistency-driven rationale
+229 evaluation. In Proceedings of the 2025 Conference
+230 of the Nations of the Americas Chapter of the Asso-
+231 ciation for Computational Linguistics: Human Lan-
+232 guage Technologies (Volume 1: Long Papers), pages
+233 10519–10539, Albuquerque, New Mexico. Associa-
+234 tion for Computational Linguistics.
+235 Jungseob Lee, Seungyoon Lee, Suhyune Son,
+236 Dongyub Jude Lee, Sungbin Han, Sugyeong Eo, and
+237 Heuiseok Lim. 2026. Answer-conditioned chains of
+238 thought degrade verifiable-reasoning distillation in
+239 large language models. Preprint, arXiv:2607.14552.
+240 Zhuochun Li, Yuelyu Ji, Rui Meng, and Daqing He.
+241 2025. Learning from committee: Reasoning distil-
+242 lation from a mixture of teachers with peer-review.
+243 In Findings of the Association for Computational
+244 Linguistics: ACL 2025, pages 4190–4205, Vienna,
+245 Austria. Association for Computational Linguistics.
+246 Hunter Lightman, Vineet Kosaraju, Yura Burda, Harri
+247 Edwards, Bowen Baker, Teddy Lee, Jan Leike,
+248 John Schulman, Ilya Sutskever, and Karl Cobbe.
+249 2023. Let’s verify step by step. Preprint,
+250 arXiv:2305.20050.
+251 Aske Plaat, Annie Wong, Suzan Verberne, Joost
+252 Broekens, Niki Van Stein, and Thomas Bäck. 2025.
+253 Multi-step reasoning with large language models, a
+254 survey. ACM Comput. Surv., 58(6).
+255 Eric Zelikman, Yuhuai Wu, Jesse Mu, and Noah D.
+256 Goodman. 2022. STaR: Bootstrapping reasoning
+257 with reasoning. In Advances in Neural Information
+258 Processing Systems, volume 35, pages 15476–15488.
+259 Dan Zhang, Sining Zhoubian, Ziniu Hu, Yisong Yue,
+260 Yuxiao Dong, and Jie Tang. 2024. Rest-mcts*: Llm
+261 self-training via process reward guided tree search.
+262 In Proceedings of the 38th International Conference
+263 on Neural Information Processing Systems, NIPS ’24,
+264 Red Hook, NY, USA. Curran Associates Inc.
+4

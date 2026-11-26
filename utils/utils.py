@@ -248,6 +248,7 @@ def _annotate_vertical_token_labels(
     ax.tick_params(axis="x", length=0, pad=1)
 
     texts = []
+    connector_lines = []
     for i, (pos, label, is_leakage) in enumerate(zip(tick_positions, tick_labels, tick_is_leakage)):
         y = -0.10
         color = leakage_label_color if is_leakage else ("0.45" if label == "..." else "black")
@@ -272,7 +273,7 @@ def _annotate_vertical_token_labels(
         )
         texts.append(text)
         if is_leakage:
-            ax.plot(
+            (line,) = ax.plot(
                 [pos, pos],
                 [-0.01, y + 0.015],
                 transform=transform,
@@ -281,10 +282,21 @@ def _annotate_vertical_token_labels(
                 alpha=0.65,
                 clip_on=False,
             )
-    _spread_horizontal_annotations(ax, texts, tick_positions, tick_is_leakage, y=-0.10)
+        else:
+            line = None
+        connector_lines.append(line)
+    return texts, connector_lines, tick_positions, tick_is_leakage
 
 
-def _spread_horizontal_annotations(ax, texts, anchor_positions, tick_is_leakage, y=-0.10, gap_px=8):
+def _spread_horizontal_annotations(
+    ax,
+    texts,
+    anchor_positions,
+    tick_is_leakage,
+    connector_lines=None,
+    y=-0.10,
+    gap_px=8,
+):
     if not texts:
         return
 
@@ -316,8 +328,12 @@ def _spread_horizontal_annotations(ax, texts, anchor_positions, tick_is_leakage,
 
     y_px = transform.transform((0, y))[1]
     inverse = transform.inverted()
-    for text, center in zip(texts, centers):
-        text.set_x(float(inverse.transform((center, y_px))[0]))
+    connector_lines = connector_lines or [None] * len(texts)
+    for text, line, anchor, center in zip(texts, connector_lines, anchor_positions, centers):
+        new_x = float(inverse.transform((center, y_px))[0])
+        text.set_x(new_x)
+        if line is not None:
+            line.set_xdata([anchor, new_x])
 
 def _set_token_axis_labels(ax, tokenizer, sequence_ids, x_indices, y_indices, label_fontsize):
     x_ticks, x_labels = _token_ticks_and_labels(tokenizer, sequence_ids, x_indices)
@@ -459,6 +475,7 @@ def plot_selective_attention_bar(
     label_context_tokens=8,
     edge_label_tokens=2,
     leakage_label_max_chars=40,
+    label_gap_px=16,
     orientation="vertical",
     tight=True,
 ):
@@ -524,6 +541,7 @@ def plot_selective_attention_bar(
         figsize=figsize,
         squeeze=False,
     )
+    annotation_groups = []
 
     for row, layer_idx in enumerate(selected_layers):
         layer_attn = one_dimensional_attn_weights[layer_idx]
@@ -547,14 +565,17 @@ def plot_selective_attention_bar(
                 if show_token_labels:
                     ax.set_xlim(min(x_ticks) - 0.5, max(x_ticks) + 0.5)
                     if compact_labels:
-                        _annotate_vertical_token_labels(
+                        annotation_groups.append((
+                            ax,
+                            *_annotate_vertical_token_labels(
                             ax,
                             x_ticks,
                             x_labels,
                             tick_is_leakage,
                             label_fontsize,
                             leakage_label_color,
-                        )
+                            ),
+                        ))
                     else:
                         ax.set_xticks(x_ticks)
                         ax.set_xticklabels(
@@ -592,6 +613,16 @@ def plot_selective_attention_bar(
             fig.subplots_adjust(bottom=max(fig.subplotpars.bottom, 0.28))
     else:
         fig.subplots_adjust(left=0.02, right=0.995, bottom=0.02, top=0.99, wspace=0.15, hspace=0.15)
+
+    for ax, texts, connector_lines, anchor_positions, group_tick_is_leakage in annotation_groups:
+        _spread_horizontal_annotations(
+            ax,
+            texts,
+            anchor_positions,
+            group_tick_is_leakage,
+            connector_lines=connector_lines,
+            gap_px=label_gap_px,
+        )
 
     if out_path:
         out_path = Path(out_path)
