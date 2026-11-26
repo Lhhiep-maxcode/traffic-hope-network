@@ -39,6 +39,10 @@ def parse_args(description=__doc__):
         help="Run samples in parallel with one model replica per visible GPU when greater than 1.",
     )
     parser.add_argument(
+        "--batch-size", type=int, default=1,
+        help="Maximum samples per model forward in the Qwen3 answer-blind baseline.",
+    )
+    parser.add_argument(
         "--dtype",
         default="auto",
         choices=["auto", "float32", "float16", "bfloat16"],
@@ -164,31 +168,36 @@ def load_generator(args, generator_cls, *, device=None):
     )
 
 
-def generate_row(generator, args, index, row):
+def prepare_job(args, index, row):
     sample_index = index
     if args.input_format == "deepmath":
         sample_index = row.get("sample_index", index)
         row = {field: row.get(field) for field in (args.question_field, args.answer_field)}
     prompt = prepare_prompt(row, args, input_format=args.input_format)
-    result = generator.generate(
-        **prompt,
-        include_unfixed=args.include_unfixed,
-        show_progress=False,
-    )
     return {
         **row,
         "sample_index": sample_index,
         "prompt_wo_answer": prompt["clean_prompt"],
         "prompt_w_answer": prompt["privileged_prompt"],
         "privileged_context": prompt["privileged_context"],
-        **result,
-    }
+    }, prompt
+
+
+def generate_rows(generator, args, jobs):
+    fields, prompts = zip(*(prepare_job(args, *job) for job in jobs))
+    if len(prompts) == 1:
+        results = [generator.generate(**prompts[0], include_unfixed=args.include_unfixed, show_progress=False)]
+    else:
+        results = generator.generate_batch(prompts, include_unfixed=args.include_unfixed)
+    return [{**row, **result} for row, result in zip(fields, results, strict=True)]
 
 
 def main(*, generator_cls=LeakageSafeGenerator, description=__doc__):
     args = parse_args(description)
-    if args.workers < 1 or (args.limit is not None and args.limit < 0):
-        raise ValueError("--workers must be positive and --limit must be nonnegative.")
+    if args.workers < 1 or args.batch_size < 1 or (args.limit is not None and args.limit < 0):
+        raise ValueError("--workers and --batch-size must be positive and --limit must be nonnegative.")
+    if args.batch_size > 1 and not hasattr(generator_cls, "generate_batch"):
+        raise ValueError("--batch-size > 1 is supported by the answer-blind baseline only.")
     if args.input.resolve() == args.output.resolve():
         raise ValueError("Choose a separate path for --output.")
     if args.output.exists() and not args.overwrite:
@@ -220,9 +229,10 @@ def main(*, generator_cls=LeakageSafeGenerator, description=__doc__):
             generate_parallel(args, generator_cls, jobs, worker_count, progress)
         else:
             generator = load_generator(args, generator_cls)
-            for index, row in jobs:
-                write_jsonl(args.output, generate_row(generator, args, index, row))
-                progress.update(1)
+            while batch := list(islice(jobs, args.batch_size)):
+                for row in generate_rows(generator, args, batch):
+                    write_jsonl(args.output, row)
+                    progress.update(1)
 
 
 if __name__ == "__main__":

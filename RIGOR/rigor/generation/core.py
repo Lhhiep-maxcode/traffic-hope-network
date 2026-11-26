@@ -65,9 +65,11 @@ def sample_from_logits(
     temperature: float,
     top_k: int,
     top_p: float,
-) -> int:
+    return_tensor: bool = False,
+) -> int | torch.Tensor:
     if not do_sample:
-        return int(torch.argmax(logits, dim=-1).item())
+        token = torch.argmax(logits, dim=-1, keepdim=True)
+        return token if return_tensor else int(token.item())
     if temperature <= 0:
         raise ValueError("temperature must be positive when do_sample=True.")
 
@@ -88,7 +90,8 @@ def sample_from_logits(
         scores.scatter_(1, sorted_indices, sorted_scores)
 
     probs = torch.softmax(scores, dim=-1)
-    return int(torch.multinomial(probs, num_samples=1, generator=rng).item())
+    token = torch.multinomial(probs, num_samples=1, generator=rng)
+    return token if return_tensor else int(token.item())
 
 
 @dataclass
@@ -152,7 +155,7 @@ class AttentionLeakageDetector:
             context_token_indices=list(context_token_indices),
         )
 
-    def score(self, attentions) -> float:
+    def score(self, attentions, batch_index: int = 0) -> float:
         if attentions is None:
             raise RuntimeError(
                 "The model did not return attentions. Load it with eager attention."
@@ -171,7 +174,7 @@ class AttentionLeakageDetector:
                     f"Missing attention weights for layer {layer_index}, head {head_index}."
                 )
 
-            attention_row = layer_attention[0, head_index, -1]
+            attention_row = layer_attention[batch_index, head_index, -1]
             device = attention_row.device
             if device not in self._indices_by_device:
                 self._indices_by_device[device] = torch.tensor(
@@ -553,16 +556,19 @@ class LeakageSafeGenerator:
         self.generated_tokens_state = self.generated_tokens_state[:start_index]
         self._restore_repair_prefix(prefix)
         self.repair_events.append(
-            {
-                "detected_index": detected_index,
-                "start_index": start_index,
-                "detector_score": detector_score,
-                "removed_token_ids": [*removed_ids, int(candidate_id)],
-                "removed_token_text": self.tokenizer.decode(removed_ids + [int(candidate_id)], skip_special_tokens=True),
-                "replacement_token_ids": [],
-                "steps": [],
-            }
+            self._repair_event(detected_index, start_index, detector_score, [*removed_ids, int(candidate_id)])
         )
+
+    def _repair_event(self, detected_index, start_index, detector_score, removed_ids):
+        return {
+            "detected_index": detected_index,
+            "start_index": start_index,
+            "detector_score": detector_score,
+            "removed_token_ids": removed_ids,
+            "removed_token_text": self.tokenizer.decode(removed_ids, skip_special_tokens=True),
+            "replacement_token_ids": [],
+            "steps": [],
+        }
 
     def _restore_repair_prefix(self, prefix: list[int]):
         self.privileged.restore_prefix(prefix, require_logits=False)
@@ -587,20 +593,22 @@ class LeakageSafeGenerator:
         self.last_detector_score = None
 
         self._accept_replacement(selected_id)
-        event["replacement_token_ids"].append(int(selected_id))
+        self._record_replacement(event, int(selected_id), len(self.output_ids()) - 1)
+        return int(selected_id)
+
+    def _record_replacement(self, event, token_id, token_index):
+        event["replacement_token_ids"].append(token_id)
         event["replacement_token_text"] = self.tokenizer.decode(
             event["replacement_token_ids"],
             skip_special_tokens=True,
         )
         event["steps"].append(
             {
-                "token_index": len(self.output_ids()) - 1,
-                "selected_token_id": int(selected_id),
+                "token_index": token_index,
+                "selected_token_id": token_id,
                 "selected_branch": "clean",
             }
         )
-        return int(selected_id)
-
     def step(self):
         if self.finished():
             self.privileged.finished = True

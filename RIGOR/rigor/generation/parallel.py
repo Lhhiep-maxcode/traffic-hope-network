@@ -1,13 +1,14 @@
-"""Schedule one decoding job at a time on each GPU replica."""
+"""Schedule one decoding batch at a time on each GPU replica."""
 
 import multiprocessing as mp
 import signal
 import traceback
+from itertools import islice
 from multiprocessing.connection import wait
 
 import torch
 
-from .generate import generate_row, load_generator, write_jsonl
+from .generate import generate_rows, load_generator, write_jsonl
 
 
 def _worker(connection, args, generator_cls, device):
@@ -17,8 +18,8 @@ def _worker(connection, args, generator_cls, device):
         torch.cuda.set_device(device)
         generator = load_generator(args, generator_cls, device=device)
         connection.send(("ready", None))
-        while (job := connection.recv()) is not None:
-            connection.send(("result", generate_row(generator, args, *job)))
+        while (batch := connection.recv()) is not None:
+            connection.send(("result", generate_rows(generator, args, batch)))
     except Exception:
         try:
             connection.send(("error", traceback.format_exc()))
@@ -33,6 +34,7 @@ def generate_parallel(args, generator_cls, jobs, worker_count, progress):
     workers = {}
     ready = 0
     completed = 0
+    pending = progress.total
     progress.set_postfix_str(f"GPUs ready: 0/{worker_count}")
     try:
         for index in range(worker_count):
@@ -58,17 +60,24 @@ def generate_parallel(args, generator_cls, jobs, worker_count, progress):
                     raise RuntimeError(f"Worker on {device} exited unexpectedly.") from exc
                 if kind == "error":
                     raise RuntimeError(f"Worker on {device} failed:\n{payload}")
+                capacity = args.batch_size
                 if kind == "ready":
                     ready += 1
                     progress.set_postfix_str(f"GPUs ready: {ready}/{worker_count}")
+                    starting = worker_count - ready + 1
+                    capacity = min(capacity, (pending + starting - 1) // starting)
                 else:
-                    write_jsonl(args.output, payload)
-                    completed += 1
-                    progress.update(1)
+                    for row in payload:
+                        write_jsonl(args.output, row)
+                        completed += 1
+                        progress.update(1)
+                    # Leave initial work for replicas that are still loading.
+                    capacity = min(capacity, max(0, pending - args.batch_size * (worker_count - ready)))
 
-                job = next(jobs, None)
-                connection.send(job)
-                if job is None:
+                batch = list(islice(jobs, capacity))
+                pending -= len(batch)
+                connection.send(batch or None)
+                if not batch:
                     active.remove(connection)
     finally:
         for process, _ in workers.values():

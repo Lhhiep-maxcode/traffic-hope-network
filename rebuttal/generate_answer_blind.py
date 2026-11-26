@@ -31,6 +31,11 @@ class AnswerBlindSwitchGenerator(LeakageSafeGenerator):
             return None if self.finished() else self.clean.step()
         return super().step()
 
+    def generate_batch(self, prompts, *, include_unfixed=False):
+        from .batching import generate_answer_blind_batch
+
+        return generate_answer_blind_batch(self, prompts, include_unfixed=include_unfixed)
+
 
 def main():
     run_generation(generator_cls=AnswerBlindSwitchGenerator, description=__doc__)

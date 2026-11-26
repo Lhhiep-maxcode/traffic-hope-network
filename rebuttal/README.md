@@ -80,13 +80,24 @@ previously generated responses. `--overwrite` replaces an existing output file.
 When the model fits on one GPU, add `--workers 8` and set
 `CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7` to process up to eight samples at once.
 Each worker loads one model replica on its assigned GPU and takes the next
-sample when it finishes. Use `--device auto` in this mode. This option works
+batch when it finishes. Use `--device auto` in this mode. This option works
 with both commands above. The default `--workers 1` uses the usual model
 placement and processes samples serially.
 
 The progress bar shows model loading, completed samples, throughput, and an
-estimated remaining time once samples finish. The parent writes each result
-immediately in completion order. Match results by `sample_index` across runs.
+estimated remaining time once samples finish. The parent writes results as
+each worker completes its batch. Match results by `sample_index` across runs.
+
+For the full-attention Qwen3 answer-blind baseline, add `--batch-size 4` to
+`--workers 8` to decode up to 32 samples concurrently. Each sample switches
+at its own first detection, using the same rollback as in serial decoding.
+The worker batches clean continuations after finishing the privileged pass for
+that group. It drops finished rows from each pass's KV cache and processes long
+prefills in chunks. Small runs may use smaller batches to keep GPUs occupied.
+Sampling uses a separate RNG per sample. Batched floating-point arithmetic can
+change detector scores or sampled tokens. For a 16,384-token cap, start with
+`--batch-size 2` to measure peak memory and throughput. Use `--batch-size 1`
+for the serial decoding path on each GPU.
 
 With `--input-format deepmath`, the clean prompt is `question` and the
 privileged prompt appends ` Given the ground truth answer is {ground_truth}.`.
