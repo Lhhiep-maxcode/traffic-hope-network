@@ -1,0 +1,8 @@
+# Release archives use the examples in RIGOR instead of full experiment files.
+/method/calibrate_leakage_detector/data export-ignore
+/method/calibrate_leakage_detector/output export-ignore
+/.tmp export-ignore
+/tmp/pdfs/build-artifacts export-ignore
+/tmp_paper_text.txt export-ignore
+**/.ipynb_checkpoints export-ignore
+*.bak export-ignore

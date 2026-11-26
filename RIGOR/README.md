@@ -45,7 +45,7 @@ For example, `rigor-calibrate` is equivalent to
 ## Example Data and Detector
 
 The repository includes a compact Qwen3-4B mathematics dataset for verifying
-the complete detector pipeline. The 50 examples are sampled from the original
+the complete detector pipeline. The 49 examples are sampled from the original
 splits with a fixed random seed of 42.
 
 | File | Purpose | Samples | Leakage | Non-leakage |
@@ -53,7 +53,7 @@ splits with a fixed random seed of 42.
 | `examples/data/math/calibrate_heads_data.jsonl` | Attention-head calibration | 31 | 29 | 2 |
 | `examples/data/math/calibrate_topk_data.jsonl` | Top-k and window-size calibration | 8 | 7 | 1 |
 | `examples/data/math/val_detector.jsonl` | Threshold calibration | 4 | 3 | 1 |
-| `examples/data/math/test_detector.jsonl` | Final detector evaluation | 7 | 6 | 1 |
+| `examples/data/math/test_detector.jsonl` | Final detector evaluation | 6 | 5 | 1 |
 
 The allocation across files follows the relative sizes of the original data
 splits. These compact files are intended for interface validation and smoke

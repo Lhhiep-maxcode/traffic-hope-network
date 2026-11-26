@@ -1,4 +1,6 @@
 __pycache__/
+*.py[cod]
+.ipynb_checkpoints/
 *.png
 *jpg
 .DS_Store
@@ -9,3 +11,8 @@ __pycache__/
 *.pdf
 *.json
 *.jsonl
+!/RIGOR/examples/detector_config.json
+!/RIGOR/examples/data/math/calibrate_heads_data.jsonl
+!/RIGOR/examples/data/math/calibrate_topk_data.jsonl
+!/RIGOR/examples/data/math/val_detector.jsonl
+!/RIGOR/examples/data/math/test_detector.jsonl
