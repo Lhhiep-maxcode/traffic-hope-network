@@ -1,1 +1,5 @@
 output/
+!examples/lexical_qwen3_14b_math.json
+!examples/lexical_qwen3_14b_multihop.json
+!examples/lexical_regex_qwen3_14b_math.json
+!examples/lexical_regex_qwen3_14b_multihop.json

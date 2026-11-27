@@ -1,0 +1,964 @@
+{
+  "Qwen3-14B-multihop-reasoning": {
+    "domain": "multihop-reasoning",
+    "calibration_samples": 100,
+    "min_precision": 0.5,
+    "rules": [
+      {
+        "phrase": "align with the ground truth answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "aligning with the ground truth answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "aligns with the given ground truth of 21",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "aligns with the ground truth answer",
+        "labeled_matches": 10,
+        "matches": 10
+      },
+      {
+        "phrase": "aligns with the ground truth answer provided",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "aligns with the ground truth answer: $\\boxed{toshi\\ ichiyanagi}$",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "aligns with the ground truth provided",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "aligns with the provided answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "answer given is",
+        "labeled_matches": 24,
+        "matches": 29
+      },
+      {
+        "phrase": "answer given is 79",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "arrive at that answer",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "but the answer given is \"mexican made easy,\"",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "confirm that",
+        "labeled_matches": 6,
+        "matches": 8
+      },
+      {
+        "phrase": "confirm this",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "confirming the ground truth answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "confirms the ground truth answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "confirms this",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "figure out how to get there",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "given that the answer is rome",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "given the context of the answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "given the user's specified ground truth",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "go with that",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "ground truth answer is",
+        "labeled_matches": 56,
+        "matches": 57
+      },
+      {
+        "phrase": "ground truth answer is 79",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "ground truth of",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "how that answer is derived",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "how to get there",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "however, the ground truth says iranian languages.",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "i just need to confirm based on the provided data",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "i just need to confirm that the text supports it",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "i need to follow the given answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "i need to verify that",
+        "labeled_matches": 12,
+        "matches": 19
+      },
+      {
+        "phrase": "let me go through the information step by step to make sure",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "let me verify this.",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "matches the given answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "matches the ground truth",
+        "labeled_matches": 19,
+        "matches": 19
+      },
+      {
+        "phrase": "matches the ground truth answer",
+        "labeled_matches": 12,
+        "matches": 12
+      },
+      {
+        "phrase": "matches the ground truth answer provided",
+        "labeled_matches": 3,
+        "matches": 3
+      },
+      {
+        "phrase": "matches the ground truth provided",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "matches this conclusion",
+        "labeled_matches": 3,
+        "matches": 3
+      },
+      {
+        "phrase": "need to verify that",
+        "labeled_matches": 14,
+        "matches": 19
+      },
+      {
+        "phrase": "provided answer is",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "see how that conclusion is reached",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "so i need to confirm that from the text",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "so it's correct",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "so that matches",
+        "labeled_matches": 2,
+        "matches": 3
+      },
+      {
+        "phrase": "specifically mentioning that the ground truth answer is vaillant arena",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "that matches the answer given",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer given is",
+        "labeled_matches": 19,
+        "matches": 26
+      },
+      {
+        "phrase": "the answer given is 1894",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer given is american",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer given is ben keith",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer given is celtic",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer given is correct",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer given is costa mesa, california",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer given is hot fuzz",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer given is john melhuish strudwick",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer given is lucas di grassi",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer given is madras",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer given is no",
+        "labeled_matches": 5,
+        "matches": 5
+      },
+      {
+        "phrase": "the answer given is october 1944",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "the answer given is rome",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer given is stephanie sheh",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer given matches this",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "the answer given matches this conclusion",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is correct",
+        "labeled_matches": 11,
+        "matches": 16
+      },
+      {
+        "phrase": "the answer is correct as no",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is indeed 2006",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is indeed american",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is indeed no",
+        "labeled_matches": 4,
+        "matches": 5
+      },
+      {
+        "phrase": "the answer is indeed toshi ichiyanagi",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is rome",
+        "labeled_matches": 4,
+        "matches": 4
+      },
+      {
+        "phrase": "the answer is supposed to be",
+        "labeled_matches": 6,
+        "matches": 6
+      },
+      {
+        "phrase": "the answer is supposed to be anna and elizabeth",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be february 5, 2008",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be goose island",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be jude law",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be october 1944",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be the university of oslo",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer provided by the user matches the data here",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer provided is",
+        "labeled_matches": 9,
+        "matches": 9
+      },
+      {
+        "phrase": "the answer provided is \"no,\"",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer provided is 21",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer provided is correct",
+        "labeled_matches": 6,
+        "matches": 6
+      },
+      {
+        "phrase": "the answer provided is toshi ichiyanagi",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer provided matches that",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer provided matches the information given here.",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer provided, \"no,\" is correct",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer should indeed be yes",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the given answer is",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "the given answer is correct",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the given ground truth answer is",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the given ground truth answer is 1,000",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth aligns with the historical data presented",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer given is",
+        "labeled_matches": 3,
+        "matches": 3
+      },
+      {
+        "phrase": "the ground truth answer given is alexandre de beauharnais",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer given is march 25, 1896",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer given is march 31, 2008",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is",
+        "labeled_matches": 53,
+        "matches": 55
+      },
+      {
+        "phrase": "the ground truth answer is 1753",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is 2006",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is 9 november 1506",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is already given as china",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is already given as loddby",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is already given as quarterback",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is already given as rafael da silva",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is confirmed by the direct mention in the text.",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is correct",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is given as",
+        "labeled_matches": 13,
+        "matches": 13
+      },
+      {
+        "phrase": "the ground truth answer is given as \"the quiet family,\"",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is given as 20 november 1737",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is given as 79",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is given as american",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is given as december 18, 1939",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is given as february 29, 2016",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is given as glasgow",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is given as july 1943",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is given as july 2, 1944",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is given as march 4, 1964",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is given as november 27, 1955",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is given as silkeborg",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is given as the former",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is hbo",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is iranian languages.",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is jack the ripper",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is kanakadasa jayanthi",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is louis the pious",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is molière",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is step up",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is supposed to be",
+        "labeled_matches": 14,
+        "matches": 14
+      },
+      {
+        "phrase": "the ground truth answer is supposed to be celtic football club.",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is supposed to be former acting mayor london breed",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is supposed to be georgia tech venturelab",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is supposed to be no",
+        "labeled_matches": 7,
+        "matches": 7
+      },
+      {
+        "phrase": "the ground truth answer is supposed to be yes",
+        "labeled_matches": 4,
+        "matches": 4
+      },
+      {
+        "phrase": "the ground truth answer is t.s. eliot",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is the wax model",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer matches that",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer matches this information",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer matches this.",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer of",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "the ground truth answer of no is correct",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer of yes makes sense here",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer provided",
+        "labeled_matches": 12,
+        "matches": 12
+      },
+      {
+        "phrase": "the ground truth answer provided is",
+        "labeled_matches": 5,
+        "matches": 5
+      },
+      {
+        "phrase": "the ground truth answer provided is \"mexican made easy,\"",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer provided is 11 october 1859",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer provided is 16 april 1956",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer provided is 31 january 1865",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer provided is correct",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth is",
+        "labeled_matches": 3,
+        "matches": 4
+      },
+      {
+        "phrase": "the ground truth is correct",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth provided matches this conclusion",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth says",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the provided answer **$\\boxed{october\\ 1944}$**",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the provided ground truth answer is **july 1943**",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the question mentions that the answer is t.s. eliot",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the question mentions that the ground truth answer is g. stanley hall",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the question says the answer is alabama",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user also mentions that the ground truth answer is that date",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user mentioned that the answer is john ii of trebizond",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user mentioned that the answer is los angeles",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user mentioned that the answer is madras",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user mentioned that the answer is mithridates iii of pontus",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user mentioned that the answer is tamara makarova",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user mentioned that the ground truth answer is 28 august 1979",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user mentioned that the ground truth answer is american",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user mentioned that the ground truth answer is july 12, 1988",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user mentioned that the ground truth answer is may 8, 1888",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user mentioned that the ground truth answer is rome",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user provided the answer as rome",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user provided the ground truth",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user says the answer is july 1943",
+        "labeled_matches": 4,
+        "matches": 4
+      },
+      {
+        "phrase": "the user says the ground truth is july 1943",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user says the ground truth is rome",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user's answer is given as july 1943",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "the user's answer is october 1944",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user's answer is rome",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "the user's provided answer is correct",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user's provided text confirms this",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "therefore, the answer is correct.",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "this aligns with the ground truth answer",
+        "labeled_matches": 3,
+        "matches": 5
+      },
+      {
+        "phrase": "this aligns with the ground truth answer provided",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "this directly matches the ground truth answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "to confirm that",
+        "labeled_matches": 5,
+        "matches": 7
+      },
+      {
+        "phrase": "to confirm this",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "verify that",
+        "labeled_matches": 19,
+        "matches": 20
+      },
+      {
+        "phrase": "verify this",
+        "labeled_matches": 29,
+        "matches": 41
+      },
+      {
+        "phrase": "which matches this information",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "work through the information to confirm that",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "written as \"furness\" in the ground truth answer provided",
+        "labeled_matches": 1,
+        "matches": 1
+      }
+    ]
+  }
+}

@@ -11,7 +11,6 @@ from tqdm.auto import tqdm
 
 from ..common import load_model_and_tokenizer
 from . import (
-    AttentionLeakageDetector,
     DecodeSettings,
     LeakageSafeGenerator,
     RepairSettings,
@@ -139,7 +138,7 @@ def write_jsonl(path: Path, row: dict):
 
 def load_generator(args, generator_cls, *, device=None):
     model_key = args.model_key or Path(str(args.model).rstrip("/\\")).name
-    detector = AttentionLeakageDetector.from_file(args.detector_config, model_key)
+    detector = generator_cls.load_detector(args.detector_config, model_key)
     model, tokenizer = load_model_and_tokenizer(
         args.model,
         device_map=args.device if device is None else device,

@@ -473,6 +473,10 @@ class RepairState(Enum):
 
 
 class LeakageSafeGenerator:
+    @staticmethod
+    def load_detector(path, model_key):
+        return AttentionLeakageDetector.from_file(path, model_key)
+
     def __init__(
         self,
         *,
@@ -505,12 +509,7 @@ class LeakageSafeGenerator:
             user_prompt=self.privileged_prompt,
             settings=self.decode,
         )
-        context_indices = substring_token_indices(
-            self.tokenizer,
-            self.privileged.rendered_prompt,
-            self.privileged_context,
-        )
-        self.detector = self.detector.with_context(context_indices)
+        self._configure_detector()
         self.clean = DecodeBranch(
             model=self.model,
             tokenizer=self.tokenizer,
@@ -527,6 +526,12 @@ class LeakageSafeGenerator:
         self.last_detector_score = None
         self.generated_tokens_state = []
 
+    def _configure_detector(self):
+        context_indices = substring_token_indices(
+            self.tokenizer, self.privileged.rendered_prompt, self.privileged_context,
+        )
+        self.detector = self.detector.with_context(context_indices)
+
     def output_ids(self):
         return self.privileged.generated_ids
 
@@ -539,17 +544,18 @@ class LeakageSafeGenerator:
     def detected_leakage(self, score: float) -> bool:
         return score >= self.detector.threshold
 
+    def _repair_start_index(self, detected_index: int) -> int:
+        start = next(
+            (i for i, state in enumerate(self.generated_tokens_state) if state == RepairState.TEMP_SAFE),
+            detected_index,
+        )
+        if detected_index - start > self.backtrack_tokens:
+            raise RuntimeError("Started repair index is out of backtrack window")
+        return start
+
     def start_repair(self, candidate_id: int, detector_score: float):
         detected_index = len(self.output_ids())
-        first_sus_index = next((
-            i for i, state in enumerate(self.generated_tokens_state) 
-            if state == RepairState.TEMP_SAFE
-        ), detected_index)
-        if detected_index - first_sus_index > self.backtrack_tokens:
-            raise RuntimeError(
-                "Started repair index is out of backtrack window"
-            )
-        start_index = first_sus_index
+        start_index = self._repair_start_index(detected_index)
         removed_ids = self.output_ids()[start_index:]
 
         prefix = self.output_ids()[:start_index]
@@ -609,16 +615,22 @@ class LeakageSafeGenerator:
                 "selected_branch": "clean",
             }
         )
+
+    def _inspect_candidate(self, candidate_id):
+        outputs = self.privileged.forward_token(candidate_id, output_attentions=True)
+        return self.detector.score(outputs.attentions), outputs
+
     def step(self):
         if self.finished():
             self.privileged.finished = True
             return None
 
         candidate_id = self.privileged.sample()
-        outputs = self.privileged.forward_token(candidate_id, output_attentions=True)
-        score = self.detector.score(outputs.attentions)
+        score, outputs = self._inspect_candidate(candidate_id)
         self.last_detector_score = score
         if not self.detected_leakage(score):
+            if outputs is None:
+                outputs = self.privileged.forward_token(candidate_id)
             self.privileged.accept(candidate_id, outputs)
             self.generated_tokens_state.append(RepairState.TEMP_SAFE)
             safe_index = len(self.generated_tokens_state) - self.backtrack_tokens - 1

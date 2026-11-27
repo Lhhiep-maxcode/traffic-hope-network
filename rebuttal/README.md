@@ -104,3 +104,72 @@ privileged prompt appends ` Given the ground truth answer is {ground_truth}.`.
 The output contains fresh generation fields, the source question and ground
 truth, and the original `sample_index` when present. Use `sample_index` to
 pair outputs across methods.
+
+## Online Lexical Baseline
+
+The lexical detector learns case-insensitive phrases from labeled spans in one
+calibration domain at a time. It keeps verbatim phrases with at least two words
+and extracts explicit attribution prefixes, such as `the given answer is`, so
+that the rule can match a different answer. A phrase is retained when at least
+half of its whole-word occurrences in calibration responses fall inside a
+labeled span. This filter uses both positive and negative calibration rows.
+
+The included Qwen3-14B rule files were built separately from the mathematics
+and multi-hop reasoning annotations. To rebuild the math file, run:
+
+```bash
+python -m rebuttal.lexical_detector \
+  --calibrate-path /path/to/Qwen3_14B_calibrate_math.jsonl \
+  --output rebuttal/examples/lexical_qwen3_14b_math.json
+```
+
+Use `Qwen3_14B_calibrate_multihop.jsonl` and
+`rebuttal/examples/lexical_qwen3_14b_multihop.json` for the multi-hop file.
+Keep the labeled calibration files separate from the generation inputs used
+in the comparison.
+
+```bash
+CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 python -m rebuttal.generate_lexical \
+  --input /path/to/train_DeepMath_beyond_leakage.jsonl --input-format deepmath \
+  --output rebuttal/output/deepmath-lexical.jsonl \
+  --model /path/to/Qwen3-14B --model-key Qwen3-14B-math \
+  --detector-config rebuttal/examples/lexical_qwen3_14b_math.json \
+  --device auto --workers 8 --dtype bfloat16 \
+  --max-new-tokens 16384 --temperature 0.1 --top-p 0.9 --seed 42
+```
+
+For multi-hop reasoning, select `Qwen3-14B-multihop-reasoning` and the
+multi-hop config, input, and output paths. The worker and output settings
+follow the commands above. Use `--batch-size 1` with this baseline.
+
+The detector checks each privileged candidate against a bounded decoded
+suffix. When the candidate completes a match, decoding rolls back to the
+first token in that phrase after any committed clean replacement. RIGOR's
+shared repair code samples one token from the clean branch, feeds it to both
+branches, and resumes privileged decoding. Further matches can trigger more
+repairs. Each repair event records the phrase in `lexical_match`.
+
+### Handwritten Regex Rules
+
+The handwritten Qwen3-14B configs use separate sets of patterns developed
+from the math and multi-hop calibration labels. They cover explicit answer
+attribution, comparisons to a supplied answer, and constructions such as
+`the answer is supposed to be`. Math also includes patterns for answers
+qualified by `as given` and explicit references to a given solution or
+recurrence. Multi-hop includes references to the answer given or provided
+and to the user mentioning a specific answer. Patterns match the cue without
+requiring the reference value, name, or date. Generic reasoning such as
+`verify this` and ordinary conclusions such as `the answer is 72` are outside
+the scope of these regex rules.
+
+Use the same `rebuttal.generate_lexical` command and select the regex config
+with `--detector-config`. The existing model keys select the domain.
+
+| Domain | Model key | Regex config |
+|---|---|---|
+| Math | `Qwen3-14B-math` | `rebuttal/examples/lexical_regex_qwen3_14b_math.json` |
+| Multi-hop | `Qwen3-14B-multihop-reasoning` | `rebuttal/examples/lexical_regex_qwen3_14b_multihop.json` |
+
+Each config stores named regexes under `rules`. The detector checks them
+case-insensitively at word boundaries in the latest decoded token suffix.
+Exact-phrase configs and handwritten regex configs use the same repair loop.

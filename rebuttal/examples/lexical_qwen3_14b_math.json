@@ -1,0 +1,1534 @@
+{
+  "Qwen3-14B-math": {
+    "domain": "math",
+    "calibration_samples": 100,
+    "min_precision": 0.5,
+    "rules": [
+      {
+        "phrase": "**electricity bill (ground truth)**: r 180.67",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "according to the problem statement, the ground truth answer is 1",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "according to the problem, the answer is 3",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "align with the expected result",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "and the answer is supposed to be 4.16",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "and the answer is supposed to be cosθ = 3/4.",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "answer given",
+        "labeled_matches": 15,
+        "matches": 20
+      },
+      {
+        "phrase": "answer is as given",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "answer is as stated",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "answer is given as $ -8 $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "answer is supposed to be",
+        "labeled_matches": 71,
+        "matches": 75
+      },
+      {
+        "phrase": "answer is supposed to be $ -8 $",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "answer is supposed to be $ k $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "answer is supposed to be 4",
+        "labeled_matches": 7,
+        "matches": 7
+      },
+      {
+        "phrase": "answer provided is",
+        "labeled_matches": 4,
+        "matches": 4
+      },
+      {
+        "phrase": "answer provided is correct",
+        "labeled_matches": 3,
+        "matches": 3
+      },
+      {
+        "phrase": "answer provided is e³ times (2x³ -7x)",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "anyway, the answer is $ n $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "arriving at the desired answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "as given",
+        "labeled_matches": 21,
+        "matches": 24
+      },
+      {
+        "phrase": "base cases as given",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "but i need to justify why.",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "but i need to work through it myself to understand why",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "but the answer is \"yes\"",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "but the original question says that the answer is \"no,\"",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "but the problem says \"yes\"",
+        "labeled_matches": 3,
+        "matches": 3
+      },
+      {
+        "phrase": "but the problem says that the answer is 3/4 = 0.75.",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "but the question says that the answer is \"no,\"",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "check out with the given answers",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "check the given answer again",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "checks out with the ground truth answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "conclusion (based on ground truth)",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "conclusion is as given",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "confirm that the solution is indeed",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "confirm the answer is indeed $ \\frac{1}{5} $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "confirms the ground truth answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "consistent with the ground truth answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "derive the given formula",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "discrepancy between the condition and the given answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "exactly the given answer $\\boxed{a b (x + c^\\top) b a}$",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "exactly the value given",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "figure out how to get there",
+        "labeled_matches": 18,
+        "matches": 18
+      },
+      {
+        "phrase": "figure out why",
+        "labeled_matches": 6,
+        "matches": 8
+      },
+      {
+        "phrase": "figure out why that is",
+        "labeled_matches": 2,
+        "matches": 3
+      },
+      {
+        "phrase": "figure out why that is the case",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "figure out why that's the case",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "follow the ground truth provided",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "given answer has $ \\frac{1}{2} f(z)^2 + \\frac{1}{2} \\sum_{m=1}^{\\infty} g_{m}(z)^2 $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "given answer has $ f(z) = z + ... $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "given answer includes a term $ \\frac{1}{2} f(z)^2 $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "given answer is",
+        "labeled_matches": 37,
+        "matches": 73
+      },
+      {
+        "phrase": "given answer is $ f(z) = z + \\frac{1}{2} f(z)^2 + \\frac{1}{2} \\sum_{m=1}^{\\infty} g_{m}(z)^2 $",
+        "labeled_matches": 5,
+        "matches": 5
+      },
+      {
+        "phrase": "given answer is $a_n = n(t - n)$",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "given answer is x₂ ≤ 2",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "given answer of",
+        "labeled_matches": 3,
+        "matches": 4
+      },
+      {
+        "phrase": "given answer of $ -\\frac{16}{3} $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "given by the problem's ground truth",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "given that the answer is 2",
+        "labeled_matches": 4,
+        "matches": 4
+      },
+      {
+        "phrase": "given that the answer is known",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "given that the answer is ∠ptr ≅ ∠qts",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "given that the problem states the answer is \"yes\"",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "given that the user says the ground truth answer is that m lies on the bisector half-plane, which is the same as the bisector plane",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "given the ground truth answer is \"yes\"",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "given the user's context, i'll go with 23",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "given the user's statement, we need to confirm that the answer is yes",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "ground truth answer is",
+        "labeled_matches": 23,
+        "matches": 32
+      },
+      {
+        "phrase": "ground truth answer is correct",
+        "labeled_matches": 3,
+        "matches": 3
+      },
+      {
+        "phrase": "ground truth answer of",
+        "labeled_matches": 5,
+        "matches": 5
+      },
+      {
+        "phrase": "however, the given answer is different from black-scholes",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "however, the given answer's integral doesn't look like",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "i need to confirm that for $ n = 4 $, there's no such $ x $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "i need to verify that step by step",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "i need to work through it myself",
+        "labeled_matches": 2,
+        "matches": 3
+      },
+      {
+        "phrase": "i should accept that and try to find a reference or a theorem",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "i think this is safe",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "i will conclude that the answer is yes",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "if i divide r180.67 by 140 kwh",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "implying that there exists a case where such a g exists.",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "in the answer, they are simplifying it",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "in the problem statement, the answer is given as a",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "in the problem statement, the answer is given as |n(s)| ≥ |s| for all subsets s of the associations",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "interpretation of the ground truth answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "is exactly the third answer given",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "is the answer given",
+        "labeled_matches": 3,
+        "matches": 3
+      },
+      {
+        "phrase": "it says if n ≥ 2 and k ≥ 1",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "it seems that the proof is expected to be known",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "justify why this is possible",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "let me try to verify that",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "let's check for $ p = 2 $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "make sure i end up there",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "match the first case in the given answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "match the given answer",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "matches the first part of the given answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "matches the given answer",
+        "labeled_matches": 17,
+        "matches": 26
+      },
+      {
+        "phrase": "matches the given answer of 3/4",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "matches the given ground truth",
+        "labeled_matches": 16,
+        "matches": 17
+      },
+      {
+        "phrase": "matches the given ground truth answer",
+        "labeled_matches": 7,
+        "matches": 8
+      },
+      {
+        "phrase": "matches the given ground truth answer of 0.0456",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "matches the given ground truth answer of 40",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "matches the ground truth answer",
+        "labeled_matches": 4,
+        "matches": 4
+      },
+      {
+        "phrase": "matches the user's given answer",
+        "labeled_matches": 3,
+        "matches": 3
+      },
+      {
+        "phrase": "maybe it's only the upper half",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "maybe that's the intended meaning",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "maybe we can work backwards",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "need to understand why that is the case",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "parse the components of the given formula",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "part c's answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "problem's given answer of 23",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "reconcile the condition with the answer",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "reconcile the given condition with the ground truth answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "show that it equals $ \\frac{3\\pi}{4} $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "show that it's equal to zero",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "since the answer is given as 2",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "since the answer is given as 3",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "since the answer is given as r180.67",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "since the answer is supposed to be 4",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "since the answer is supposed to be yes",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "since the answer matches",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "since the question says the ground truth is yes",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "since the user provided the answer",
+        "labeled_matches": 2,
+        "matches": 3
+      },
+      {
+        "phrase": "since the user provided the ground truth answer, i need to explain it",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "since the user says the ground truth answer is \"yes\"",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "so maybe that's the way?",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "so maybe this example is not the right one.",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "so probably the region is above y=0",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "so that matches",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "so the wronskian is 1",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "so there must be some counterexample",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "that matches too",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "that one checks out",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "that seems to align with the given answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "that's close to r180.67.",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "that's exactly the second answer given",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "that's the given answer.",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "that's the given solution",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer given is",
+        "labeled_matches": 7,
+        "matches": 12
+      },
+      {
+        "phrase": "the answer given is (2, 6)",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer given is 13",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer given is 2^aleph_0",
+        "labeled_matches": 2,
+        "matches": 3
+      },
+      {
+        "phrase": "the answer given is 8",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer given is hall's condition",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is 0, as given",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is 1, as given",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is 2, as given",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is as stated",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "the answer is given as 3^669",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is given as yes",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is indeed $ \\pi/12 $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is indeed π/12",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "the answer is no,",
+        "labeled_matches": 3,
+        "matches": 3
+      },
+      {
+        "phrase": "the answer is positive 5",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "the answer is supposed to be",
+        "labeled_matches": 63,
+        "matches": 73
+      },
+      {
+        "phrase": "the answer is supposed to be \"no,\"",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be \"yes\" according to the ground truth",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be $ -\\dfrac{16}{3} $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be $ 0, \\frac{3}{2}, 2i, -2i $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be $ 2\\pi i $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be $ \\frac{1}{4484} $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be $ \\frac{1}{5} $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be $ \\frac{\\pi}{12} $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be $ n $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be $\\frac{4}{e}$",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be (0, 1)",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "the answer is supposed to be -13",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be 0",
+        "labeled_matches": 7,
+        "matches": 7
+      },
+      {
+        "phrase": "the answer is supposed to be 0.0456",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be 1",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "the answer is supposed to be 11",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be 13",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be 2",
+        "labeled_matches": 3,
+        "matches": 3
+      },
+      {
+        "phrase": "the answer is supposed to be 2016",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be 2^aleph_0",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be 3",
+        "labeled_matches": 3,
+        "matches": 3
+      },
+      {
+        "phrase": "the answer is supposed to be 3^669",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be 4",
+        "labeled_matches": 4,
+        "matches": 7
+      },
+      {
+        "phrase": "the answer is supposed to be 5",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be 6",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be 7",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be 8",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be g itself",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be negative infinity",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be r180.67",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be x - a",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be x₂ ≤ 2",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer is supposed to be yes",
+        "labeled_matches": 15,
+        "matches": 15
+      },
+      {
+        "phrase": "the answer is supposed to be zero",
+        "labeled_matches": 3,
+        "matches": 4
+      },
+      {
+        "phrase": "the answer is x - a, as given",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "the answer mentioned a system of equations",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer provided is",
+        "labeled_matches": 2,
+        "matches": 4
+      },
+      {
+        "phrase": "the answer provided is correct",
+        "labeled_matches": 2,
+        "matches": 3
+      },
+      {
+        "phrase": "the answer provided, they don't mention the clock bias",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the answer says",
+        "labeled_matches": 5,
+        "matches": 6
+      },
+      {
+        "phrase": "the answer says it's the intersection of spheres",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the correct answer is 5",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the correct one is supposed to be a",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the final step is to conclude that such an $ x $ exists",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the given answer also has conditions",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the given answer includes -3, -1, 1, 3",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the given answer is $ (-\\infty, 3) \\cup (3, \\infty) $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the given answer is $ a < -1 $",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "the given answer is $ e^x $",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "the given answer is $ab(x + c^\\top)ba$",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "the given answer is -3, -1, 1, 3",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the given answer is 0",
+        "labeled_matches": 5,
+        "matches": 5
+      },
+      {
+        "phrase": "the given answer is 2",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the given answer is a piecewise function with cases",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the given answer is correct",
+        "labeled_matches": 8,
+        "matches": 10
+      },
+      {
+        "phrase": "the given answer is f(n) = n + 1",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the given answer is g(t) = -1/2 t",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the given answer is indeed the correct",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the given answer is the zero operator",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the given answer is this integral expression",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the given formula seems to",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the given ground truth answer is exactly that",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the given ground truth answer of",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "the given recurrence is correct",
+        "labeled_matches": 3,
+        "matches": 3
+      },
+      {
+        "phrase": "the given recurrence is indeed valid",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer given is",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer given is 16",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is",
+        "labeled_matches": 21,
+        "matches": 27
+      },
+      {
+        "phrase": "the ground truth answer is $\\boxed{0}$",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is 0",
+        "labeled_matches": 3,
+        "matches": 3
+      },
+      {
+        "phrase": "the ground truth answer is correct",
+        "labeled_matches": 2,
+        "matches": 3
+      },
+      {
+        "phrase": "the ground truth answer is supposed to be",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "the ground truth answer is supposed to be $ |x| $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer is supposed to be ℝ²",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer of",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "the ground truth answer of \"yes\" is correct",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer of 0 is correct",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth answer says",
+        "labeled_matches": 6,
+        "matches": 6
+      },
+      {
+        "phrase": "the ground truth as",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth is",
+        "labeled_matches": 19,
+        "matches": 24
+      },
+      {
+        "phrase": "the ground truth is correct",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth says",
+        "labeled_matches": 8,
+        "matches": 9
+      },
+      {
+        "phrase": "the ground truth says it does",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth says it's all of ℝ²",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the ground truth says yes",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the original answer mentioned solving a system of equations",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the original problem says the limit is zero",
+        "labeled_matches": 3,
+        "matches": 3
+      },
+      {
+        "phrase": "the original problem states that the limit is zero",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the problem says \"given the ground truth answer is 1.8\"",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the problem says \"the ground truth answer is yes\"",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the problem says it's zero",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the problem says that the answer is 2^aleph_0",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "the problem says that the ground truth answer is \"thus, the element $ x $ satisfies the required conditions, proving the statement,\"",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the problem says the answer is $ k $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the problem says the answer is 0",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "the problem says the answer is 23",
+        "labeled_matches": 10,
+        "matches": 10
+      },
+      {
+        "phrase": "the problem says the answer is 2^aleph_0",
+        "labeled_matches": 3,
+        "matches": 3
+      },
+      {
+        "phrase": "the problem says the ground truth answer is 0",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the problem says the ground truth answer is 1",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the problem says the ground truth is $ \\pi $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the problem says the ground truth is 3",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "the problem says the ground truth is 3/8",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the problem states that the answer is 23",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the proof is that the set of points equidistant to two planes is the bisector plane, hence m lies on it",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the question says the answer is 2",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "the range is as given",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user insists the answer is 0",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user mentioned \"given the ground truth answer is 1.8.\"",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user mentioned \"the ground truth answer is r180.67,\"",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user says the answer is (0,1)",
+        "labeled_matches": 5,
+        "matches": 5
+      },
+      {
+        "phrase": "the user says the answer is yes",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user says the ground truth answer is",
+        "labeled_matches": 5,
+        "matches": 5
+      },
+      {
+        "phrase": "the user says the ground truth answer is (0,1)",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user says the ground truth answer is 0",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user's answer is correct",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user's given answer is correct",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "the user's ground truth answer of \"yes\" is correct",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "then 3 is the maximum",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "therefore, after all this thinking, i believe the statement is a known approximation theorem, and the existence of such an $ x $ is guaranteed by the theorem, hence the conclusion.",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "therefore, i think the answer is indeed 3/4.",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "therefore, the answer is 128.",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "they say the answer is 3/4",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "this confirms the given total bill.",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "this is the number that is supposed to be in the answer",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "understand why",
+        "labeled_matches": 8,
+        "matches": 14
+      },
+      {
+        "phrase": "understand why and maybe come up with an example",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "understand why that is the case",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "user insists that the ground truth is 23",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "user mentioned that the ground truth answer is 1.8",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "user might have only mentioned the ground truth answer for part (a) being 1.8",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "user provided the ground truth answer",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "user provided the ground truth as 23",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "user says that the ground truth is as provided",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "user says the ground truth is 23",
+        "labeled_matches": 6,
+        "matches": 6
+      },
+      {
+        "phrase": "user says the ground truth is as given",
+        "labeled_matches": 4,
+        "matches": 4
+      },
+      {
+        "phrase": "user says the ground truth is the given answer with $ g_m(z) $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "verify it",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "wait, the given answer has τ in the integral",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "wait, the given answer is r180.67.",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "wait, the given answer is written as",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "we need to show it's zero",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "which is exactly the answer given.",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "which is exactly the given answer $ (-\\infty, 3) \\cup (3, \\infty) $",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "which is supposed to be 1",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "which is the answer given",
+        "labeled_matches": 2,
+        "matches": 3
+      },
+      {
+        "phrase": "which is the given answer",
+        "labeled_matches": 2,
+        "matches": 3
+      },
+      {
+        "phrase": "which is the given solution",
+        "labeled_matches": 2,
+        "matches": 2
+      },
+      {
+        "phrase": "which is the given solution.",
+        "labeled_matches": 1,
+        "matches": 2
+      },
+      {
+        "phrase": "which rounds to 4.16, as given",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "why is the answer written as e³ (2x³ - 7x) + c",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "why the constant isn't multiplied by e³",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "work through why that is the case",
+        "labeled_matches": 1,
+        "matches": 1
+      },
+      {
+        "phrase": "work through why that's the case",
+        "labeled_matches": 1,
+        "matches": 1
+      }
+    ]
+  }
+}
