@@ -39,7 +39,7 @@ def parse_args(description=__doc__):
     )
     parser.add_argument(
         "--batch-size", type=int, default=1,
-        help="Maximum samples per model forward in the Qwen3 answer-blind baseline.",
+        help="Maximum samples per model forward in the batched Qwen3 rebuttal baselines.",
     )
     parser.add_argument(
         "--dtype",
@@ -196,7 +196,7 @@ def main(*, generator_cls=LeakageSafeGenerator, description=__doc__):
     if args.workers < 1 or args.batch_size < 1 or (args.limit is not None and args.limit < 0):
         raise ValueError("--workers and --batch-size must be positive and --limit must be nonnegative.")
     if args.batch_size > 1 and not hasattr(generator_cls, "generate_batch"):
-        raise ValueError("--batch-size > 1 is supported by the answer-blind baseline only.")
+        raise ValueError("--batch-size > 1 is supported by the answer-blind and lexical baselines.")
     if args.input.resolve() == args.output.resolve():
         raise ValueError("Choose a separate path for --output.")
     if args.output.exists() and not args.overwrite:

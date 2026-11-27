@@ -134,13 +134,15 @@ CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 python -m rebuttal.generate_lexical \
   --output rebuttal/output/deepmath-lexical.jsonl \
   --model /path/to/Qwen3-14B --model-key Qwen3-14B-math \
   --detector-config rebuttal/examples/lexical_qwen3_14b_math.json \
-  --device auto --workers 8 --dtype bfloat16 \
+  --device auto --workers 8 --batch-size 2 --dtype bfloat16 \
   --max-new-tokens 16384 --temperature 0.1 --top-p 0.9 --seed 42
 ```
 
 For multi-hop reasoning, select `Qwen3-14B-multihop-reasoning` and the
 multi-hop config, input, and output paths. The worker and output settings
-follow the commands above. Use `--batch-size 1` with this baseline.
+follow the commands above. Both phrase-list and regex configs support
+`--batch-size` on full-attention Qwen3. With eight workers, `--batch-size 2`
+runs up to 16 samples concurrently. For a single GPU, use `--device cuda:0`.
 
 The detector checks each privileged candidate against a bounded decoded
 suffix. When the candidate completes a match, decoding rolls back to the
@@ -148,6 +150,12 @@ first token in that phrase after any committed clean replacement. RIGOR's
 shared repair code samples one token from the clean branch, feeds it to both
 branches, and resumes privileged decoding. Further matches can trigger more
 repairs. Each repair event records the phrase in `lexical_match`.
+
+Batched workers check each row separately and decode its clean repair token
+with that row's answer-blind cache. The next privileged forward batches the
+replacement together with the other rows' accepted tokens. Use `--batch-size 1`
+for the scalar path. Floating-point differences between batch sizes can change
+sampled trajectories.
 
 ### Handwritten Regex Rules
 

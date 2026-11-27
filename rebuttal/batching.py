@@ -131,8 +131,7 @@ def _decode_stage(generator, samples, *, privileged):
                 detectors = [detectors[row] for row in keep]
 
 
-@torch.inference_mode()
-def generate_answer_blind_batch(generator, prompts, *, include_unfixed=False):
+def validate_batch_model(generator):
     model = generator.model
     if model.config.model_type != "qwen3" or getattr(model.config, "use_sliding_window", False):
         raise ValueError("Batched decoding requires a full-attention Qwen3 model. Use --batch-size 1 for other models.")
@@ -140,6 +139,11 @@ def generate_answer_blind_batch(generator, prompts, *, include_unfixed=False):
     if any(param.device != device for param in model.parameters()):
         raise ValueError("Batched decoding needs one device per model. Use --workers or set --device cuda:0.")
 
+
+@torch.inference_mode()
+def generate_answer_blind_batch(generator, prompts, *, include_unfixed=False):
+    validate_batch_model(generator)
+    model = generator.model
     samples = [_Sample(prompt) for prompt in prompts]
     _decode_stage(generator, samples, privileged=True)
     _decode_stage(generator, [sample for sample in samples if sample.repair_event], privileged=False)

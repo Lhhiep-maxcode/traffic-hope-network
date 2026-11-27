@@ -1,8 +1,11 @@
+import pytest
 import torch
 
 from RIGOR.rigor.generation.core import AttentionLeakageDetector, DecodeSettings
-from rebuttal import batching
+from rebuttal import batching, lexical_batching
 from rebuttal.generate_answer_blind import AnswerBlindSwitchGenerator
+from rebuttal.generate_lexical import LexicalRepairGenerator
+from rebuttal.lexical_detector import LexicalLeakageDetector, LexicalMatch
 
 
 class CharacterTokenizer:
@@ -21,7 +24,7 @@ class CharacterTokenizer:
         return "".join(chr(token) for token in ids)
 
 
-def test_qwen3_batches_preserve_independent_switches(monkeypatch):
+def tiny_qwen3():
     from transformers import Qwen3Config, Qwen3ForCausalLM
 
     torch.manual_seed(17)
@@ -31,8 +34,12 @@ def test_qwen3_batches_preserve_independent_switches(monkeypatch):
         head_dim=8, max_position_embeddings=128,
     )
     config._attn_implementation = "eager"
+    return Qwen3ForCausalLM(config).eval()
+
+
+def test_qwen3_batches_preserve_independent_switches(monkeypatch):
     generator = AnswerBlindSwitchGenerator(
-        model=Qwen3ForCausalLM(config).eval(), tokenizer=CharacterTokenizer(),
+        model=tiny_qwen3(), tokenizer=CharacterTokenizer(),
         decode=DecodeSettings(max_new_tokens=7, seed=42, top_k=5, top_p=0.9),
         detector=AttentionLeakageDetector.from_config({
             "heads": [{"layer": 1, "head": 0}], "threshold": 0.5, "window_size": 3,
@@ -64,3 +71,60 @@ def test_qwen3_batches_preserve_independent_switches(monkeypatch):
     )
     assert [row["repair_events"][0]["start_index"] for row in batched[:2]] == [0, 2]
     assert batched[2]["repair_events"] == []
+
+
+@pytest.mark.parametrize("cache_slack", [512, 2])
+def test_lexical_batch_repeated_rollback_matches_serial(monkeypatch, cache_slack):
+    model = tiny_qwen3()
+    detector = LexicalLeakageDetector(["unused marker"])
+    generator = LexicalRepairGenerator(
+        model=model, tokenizer=CharacterTokenizer(), detector=detector,
+        decode=DecodeSettings(max_new_tokens=1, seed=42, top_k=5, top_p=0.9),
+    )
+    options = [
+        {"clean_prompt": q, "privileged_prompt": q + "!", "privileged_context": "!"}
+        for q in ("Q", "Much longer question", "Third prompt", "Other?")
+    ]
+    first_tokens = [generator.generate(**prompt, show_progress=False)["token_ids"][0] for prompt in options]
+    trigger_token = first_tokens[0]
+    stable_index = next(i for i, token in enumerate(first_tokens) if token != trigger_token)
+    prompts = [options[0], options[stable_index]]
+
+    def scripted_match(tokenizer, ids, candidate):
+        if len(ids) in {4, 6} and ids[0] == trigger_token:
+            return LexicalMatch(len(ids) - 2, "scripted lexical hit")
+        return None
+
+    monkeypatch.setattr(detector, "match_candidate", scripted_match)
+    monkeypatch.setattr(lexical_batching, "MAX_EXTRA_CACHE_COLUMNS", cache_slack)
+    generator.decode.max_new_tokens = 8
+    serial = [generator.generate(**prompt, include_unfixed=True, show_progress=False) for prompt in prompts]
+
+    prefills = []
+    prefill_rows = lexical_batching._prefill_rows
+
+    def record_prefill(generator, rows, *args):
+        prefills.append(len(rows))
+        return prefill_rows(generator, rows, *args)
+
+    monkeypatch.setattr(lexical_batching, "_prefill_rows", record_prefill)
+    forwards = []
+
+    def record_forward(module, args, kwargs):
+        forwards.append((kwargs["input_ids"].shape, kwargs["attention_mask"].clone()))
+
+    handle = model.register_forward_pre_hook(record_forward, with_kwargs=True)
+    try:
+        batched = generator.generate_batch(prompts, include_unfixed=True)
+    finally:
+        handle.remove()
+
+    assert batched == serial
+    assert len(batched[0]["repair_events"]) > 1
+    assert batched[1]["repair_events"] == []
+    assert any(shape == (2, 1) for shape, _ in forwards)
+    if cache_slack == 512:
+        assert prefills == [2]
+        assert any((mask[:, 1:].diff(dim=1) < 0).any() for _, mask in forwards)
+    else:
+        assert len(prefills) > 1

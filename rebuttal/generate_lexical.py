@@ -16,13 +16,22 @@ class LexicalRepairGenerator(LeakageSafeGenerator):
         self._match = self.detector.match_candidate(self.tokenizer, self.output_ids(), candidate_id)
         return float(self._match is not None), None
 
-    def _repair_start_index(self, detected_index):
+    @staticmethod
+    def _lexical_rollback_start(match, clean_branch):
         # The clean branch already contains the last committed replacement.
-        return max(self._match.start_token, len(self.clean.generated_ids))
+        return max(match.start_token, len(clean_branch.generated_ids))
+
+    def _repair_start_index(self, detected_index):
+        return self._lexical_rollback_start(self._match, self.clean)
 
     def start_repair(self, candidate_id, detector_score):
         super().start_repair(candidate_id, detector_score)
         self.repair_events[-1]["lexical_match"] = self._match.text
+
+    def generate_batch(self, prompts, *, include_unfixed=False):
+        from .lexical_batching import generate_lexical_batch
+
+        return generate_lexical_batch(self, prompts, include_unfixed=include_unfixed)
 
 
 def main():
