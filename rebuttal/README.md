@@ -28,7 +28,8 @@ For the rebuttal runs, use the same prompts, model revision, detector config,
 decoding settings, seed, and output token budget as in the RIGOR run.
 
 The [RIGOR generation input and output formats](../RIGOR/README.md#leakage-safe-generation)
-apply to this baseline. The `fixed` field contains the baseline response.
+apply to this baseline. The top-level `text` field contains the full generated
+trace and matches `fixed.text`.
 `repair_events` is empty when no switch occurs. Otherwise, its single event
 records `detected_index` for the rejected candidate and `start_index` for the
 first answer-blind token. Both indices are zero-based. The event logs the first
@@ -159,6 +160,10 @@ first token in that phrase after any committed clean replacement. RIGOR's
 shared repair code samples one token from the clean branch, feeds it to both
 branches, and resumes privileged decoding. Further matches can trigger more
 repairs. Each repair event records the phrase in `lexical_match`.
+
+Both the serial and batched lexical runs save the full generated trace in the
+top-level `text` field. It matches `fixed.text` and replaces any `text` carried
+in the input row. Consumers can read the same field for both rebuttal baselines.
 
 Batched workers check each row separately and decode its clean repair token
 with that row's answer-blind cache. The next privileged forward batches the

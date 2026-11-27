@@ -1,7 +1,10 @@
+from types import SimpleNamespace
+
 import pytest
 import torch
 
 from RIGOR.rigor.generation.core import AttentionLeakageDetector, DecodeSettings
+from RIGOR.rigor.generation.generate import generate_rows, read_jsonl, write_jsonl
 from rebuttal import batching, lexical_batching
 from rebuttal.generate_answer_blind import AnswerBlindSwitchGenerator
 from rebuttal.generate_lexical import LexicalRepairGenerator
@@ -128,3 +131,37 @@ def test_lexical_batch_repeated_rollback_matches_serial(monkeypatch, cache_slack
         assert any((mask[:, 1:].diff(dim=1) < 0).any() for _, mask in forwards)
     else:
         assert len(prefills) > 1
+
+
+@pytest.mark.parametrize("batch_size", [1, 2])
+def test_baselines_write_generated_trace_in_text(tmp_path, batch_size):
+    model = tiny_qwen3()
+    tokenizer = CharacterTokenizer()
+    settings = DecodeSettings(max_new_tokens=4, do_sample=False)
+    args = SimpleNamespace(input_format="auto", question_field="question", answer_field="ground_truth", include_unfixed=False)
+    jobs = [(i, {"question": f"Question {i}", "ground_truth": "4", "text": "old trace"}) for i in range(batch_size)]
+    generators = [
+        LexicalRepairGenerator(
+            model=model, tokenizer=tokenizer, decode=settings,
+            detector=LexicalLeakageDetector(["unused marker"]),
+        ),
+        AnswerBlindSwitchGenerator(
+            model=model, tokenizer=tokenizer, decode=settings,
+            detector=AttentionLeakageDetector.from_config({
+                "heads": [{"layer": 0, "head": 0}], "threshold": 2.0, "window_size": 1,
+            }),
+        ),
+    ]
+
+    output_keys = []
+    for generator in generators:
+        output = tmp_path / f"{type(generator).__name__}.jsonl"
+        for row in generate_rows(generator, args, jobs):
+            write_jsonl(output, row)
+        rows = list(read_jsonl(output))
+        assert len(rows) == batch_size
+        for row in rows:
+            assert row["text"] == row["fixed"]["text"] == tokenizer.decode(row["token_ids"])
+            assert row["text"] != "old trace"
+        output_keys.append([row.keys() for row in rows])
+    assert output_keys[0] == output_keys[1]
