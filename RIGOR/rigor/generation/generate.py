@@ -7,6 +7,7 @@ import json
 from itertools import islice
 from pathlib import Path
 
+from filelock import FileLock, Timeout
 from tqdm.auto import tqdm
 
 from ..common import load_model_and_tokenizer
@@ -15,6 +16,7 @@ from . import (
     LeakageSafeGenerator,
     RepairSettings,
 )
+from .resume import prompt_identity, read_completed
 
 
 def parse_args(description=__doc__):
@@ -78,7 +80,9 @@ def parse_args(description=__doc__):
     parser.add_argument("--include-unfixed", action="store_true")
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--overwrite", action="store_true")
+    output_mode = parser.add_mutually_exclusive_group()
+    output_mode.add_argument("--overwrite", action="store_true")
+    output_mode.add_argument("--resume", action="store_true", help="Skip rows already saved in the output JSONL.")
     return parser.parse_args()
 
 
@@ -167,10 +171,13 @@ def load_generator(args, generator_cls, *, device=None):
     )
 
 
+def input_sample_index(args, index, row):
+    return row.get("sample_index", index) if args.input_format == "deepmath" else index
+
+
 def prepare_job(args, index, row):
-    sample_index = index
+    sample_index = input_sample_index(args, index, row)
     if args.input_format == "deepmath":
-        sample_index = row.get("sample_index", index)
         row = {field: row.get(field) for field in (args.question_field, args.answer_field)}
     prompt = prepare_prompt(row, args, input_format=args.input_format)
     return {
@@ -191,19 +198,37 @@ def generate_rows(generator, args, jobs):
     return [{**row, **result} for row, result in zip(fields, results, strict=True)]
 
 
-def main(*, generator_cls=LeakageSafeGenerator, description=__doc__):
-    args = parse_args(description)
-    if args.workers < 1 or args.batch_size < 1 or (args.limit is not None and args.limit < 0):
-        raise ValueError("--workers and --batch-size must be positive and --limit must be nonnegative.")
-    if args.batch_size > 1 and not hasattr(generator_cls, "generate_batch"):
-        raise ValueError("--batch-size > 1 is supported by the answer-blind and lexical baselines.")
-    if args.input.resolve() == args.output.resolve():
-        raise ValueError("Choose a separate path for --output.")
-    if args.output.exists() and not args.overwrite:
-        raise FileExistsError(f"{args.output} already exists. Pass --overwrite.")
+def resume_plan(args, completed):
+    seen = set()
+    for index, row in enumerate(islice(read_jsonl(args.input), args.limit)):
+        sample_index = input_sample_index(args, index, row)
+        if type(sample_index) not in (int, str) or sample_index in seen:
+            raise ValueError(f"--resume requires unique integer or string sample_index values (row {index + 1}).")
+        seen.add(sample_index)
+        if sample_index in completed:
+            fields, _ = prepare_job(args, index, row)
+            if prompt_identity(fields) != completed[sample_index]:
+                raise ValueError(f"Saved prompts for sample_index {sample_index!r} differ from the input.")
+    if completed.keys() - seen:
+        raise ValueError("Existing output contains sample indices outside the selected input. Check --input and --limit.")
+    return len(seen)
 
-    total = sum(1 for _ in islice(nonblank_lines(args.input), args.limit))
-    if not total:
+
+def run_generation(args, generator_cls):
+    if args.output.exists() and not (args.overwrite or args.resume):
+        raise FileExistsError(f"{args.output} already exists. Pass --resume or --overwrite.")
+
+    completed = {}
+    if args.resume:
+        completed, tail = read_completed(args.output)
+        total = resume_plan(args, completed)
+    else:
+        total = sum(1 for _ in islice(nonblank_lines(args.input), args.limit))
+    remaining = total - len(completed)
+    if args.resume:
+        tail.repair(args.output)
+        print(f"Resuming: {len(completed)} saved, {remaining} remaining.")
+    if not remaining:
         return
 
     if args.workers > 1:
@@ -213,17 +238,19 @@ def main(*, generator_cls=LeakageSafeGenerator, description=__doc__):
 
         if args.device != "auto":
             raise ValueError("Use --device auto with --workers and select GPUs via CUDA_VISIBLE_DEVICES.")
-        worker_count = min(args.workers, total)
+        worker_count = min(args.workers, remaining)
         available = torch.cuda.device_count()
         if worker_count > available:
             raise ValueError(f"Need {worker_count} visible CUDA GPUs, but found {available}.")
 
-    args.output.parent.mkdir(parents=True, exist_ok=True)
     if args.overwrite and args.output.exists():
         args.output.unlink()
 
-    jobs = enumerate(islice(read_jsonl(args.input), total))
-    with tqdm(total=total, desc="Generating", unit="sample", dynamic_ncols=True) as progress:
+    jobs = (
+        (index, row) for index, row in enumerate(islice(read_jsonl(args.input), total))
+        if not completed or input_sample_index(args, index, row) not in completed
+    )
+    with tqdm(total=total, initial=len(completed), desc="Generating", unit="sample", dynamic_ncols=True) as progress:
         if args.workers > 1:
             generate_parallel(args, generator_cls, jobs, worker_count, progress)
         else:
@@ -232,6 +259,25 @@ def main(*, generator_cls=LeakageSafeGenerator, description=__doc__):
                 for row in generate_rows(generator, args, batch):
                     write_jsonl(args.output, row)
                     progress.update(1)
+
+
+def main(*, generator_cls=LeakageSafeGenerator, description=__doc__):
+    args = parse_args(description)
+    if args.workers < 1 or args.batch_size < 1 or (args.limit is not None and args.limit < 0):
+        raise ValueError("--workers and --batch-size must be positive and --limit must be nonnegative.")
+    if args.batch_size > 1 and not hasattr(generator_cls, "generate_batch"):
+        raise ValueError("--batch-size > 1 is supported by the answer-blind and lexical baselines.")
+    if args.input.resolve() == args.output.resolve() or (
+        args.input.exists() and args.output.exists() and args.input.samefile(args.output)
+    ):
+        raise ValueError("Choose a separate path for --output.")
+
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with FileLock(str(args.output.resolve()) + ".lock", timeout=0):
+            run_generation(args, generator_cls)
+    except Timeout as exc:
+        raise RuntimeError(f"Another generation run is using {args.output}.") from exc
 
 
 if __name__ == "__main__":

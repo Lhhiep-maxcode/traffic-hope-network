@@ -34,7 +34,7 @@ def generate_parallel(args, generator_cls, jobs, worker_count, progress):
     workers = {}
     ready = 0
     completed = 0
-    pending = progress.total
+    remaining = pending = progress.total - progress.n
     progress.set_postfix_str(f"GPUs ready: 0/{worker_count}")
     try:
         for index in range(worker_count):
@@ -81,7 +81,7 @@ def generate_parallel(args, generator_cls, jobs, worker_count, progress):
                     active.remove(connection)
     finally:
         for process, _ in workers.values():
-            if completed != progress.total and process.is_alive():
+            if completed != remaining and process.is_alive():
                 process.terminate()
         for connection, (process, _) in workers.items():
             connection.close()

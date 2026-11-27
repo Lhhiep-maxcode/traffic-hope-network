@@ -204,6 +204,11 @@ rigor-generate \
 
 ### Generation Input Formats
 
+Repeat an interrupted generation command with `--resume` to skip previously
+saved samples and append the remaining rows. Use the same input order, output
+path, model, detector, and decoding settings. A partial final JSONL line is
+discarded before resuming. `--overwrite` starts a new run.
+
 The generator accepts any of the following JSONL structures.
 
 Explicit clean and privileged prompts:

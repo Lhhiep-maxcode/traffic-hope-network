@@ -11,6 +11,7 @@ __pycache__/
 *.pdf
 *.json
 *.jsonl
+*.jsonl.lock
 !/RIGOR/examples/detector_config.json
 !/RIGOR/examples/data/math/calibrate_heads_data.jsonl
 !/RIGOR/examples/data/math/calibrate_topk_data.jsonl

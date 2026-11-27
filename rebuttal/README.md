@@ -75,6 +75,15 @@ For a smoke test, append `--limit 1` and use a separate output path. Match
 the decoding settings to those of the original run if comparing with
 previously generated responses. `--overwrite` replaces an existing output file.
 
+To resume an interrupted generation run, repeat its command with `--resume`
+and the same `--input`, `--output`, model, detector, and decoding settings.
+Keep the original input order. The runner checks saved sample indices and
+prompts, skips complete rows even when they were saved out of order, and
+appends the missing rows. You can increase `--limit` to extend the selected
+input prefix. An unfinished final JSONL line is removed and its sample is
+generated again. The progress bar starts at the number of complete rows.
+This applies to both rebuttal baselines, with or without batching.
+
 ### Parallel GPU Run
 
 When the model fits on one GPU, add `--workers 8` and set

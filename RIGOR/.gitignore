@@ -4,6 +4,7 @@ output/
 *.png
 __pycache__/
 *.py[cod]
+*.jsonl.lock
 .ipynb_checkpoints/
 .pytest_cache/
 .mypy_cache/
