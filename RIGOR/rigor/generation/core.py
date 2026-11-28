@@ -355,13 +355,17 @@ class DecodeBranch:
             self.start(prefix_ids)
             return
 
-        if cropped:
-            if not self.crop_cache(prompt_length + common):
+        prefix_length = prompt_length + common
+        cache_seq_length = getattr(self.past_key_values, "get_seq_length", lambda: self.cache_length)
+        # Inspecting a rejected token can extend DynamicCache in place even when the prefix is unchanged.
+        if cropped or cache_seq_length() > prefix_length:
+            if not self.crop_cache(prefix_length):
                 self.start(prefix_ids)
                 return
             self.generated_ids = self.generated_ids[:common]
-            self.cache_length = prompt_length + common
-            self.next_logits = None
+            self.cache_length = prefix_length
+            if cropped:
+                self.next_logits = None
 
         if suffix:
             input_ids = torch.tensor(
