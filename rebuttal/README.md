@@ -204,3 +204,64 @@ For each RIGOR repair, the notebook shows the rejected region in red and the
 corresponding region of the actual repaired output in green. It includes up
 to `window_size + 10` additional tokens on each side. The before continuation
 is generated from the rejected candidate at that event's original prefix.
+
+## Measure Generation Cost
+
+`rebuttal.measure_generation_cost` benchmarks one sample at a time on a shared
+JSONL input. The default selects the first 10 examples. Input rows can contain
+`question` and `ground_truth`, as in DeepMath. The tool can also extract the
+question from `messages` when `ground_truth` is present. Use `--input-format auto`
+for rows with prepared privileged and clean prompts.
+
+Install the project and NVIDIA's Python NVML bindings in the client environment.
+
+```bash
+python -m pip install -e ./RIGOR nvidia-ml-py
+```
+
+Use the same checkpoint, dtype, and physical GPU assignment for both commands.
+Run vLLM on the benchmark host, with no other GPU workload on the measured
+devices. The example uses one B200. Replace `--served-model` with the model name
+exposed by your server. Set `VLLM_API_KEY` in the environment when needed.
+For Rephrase, configure the server to return Qwen3's reasoning separately, or
+return it with its `</think>` delimiter; otherwise there is no separate trace
+for Rephrase to rewrite. Keep the server's prefix-cache and KV-cache settings
+fixed across baselines, and report those settings alongside the results.
+
+```bash
+DATA=/path/to/train_DeepMath_beyond_leakage.jsonl
+MODEL=/workspace/storage-shared/models/Qwen3-14B
+OUT=rebuttal/output/cost-qwen3-14b-math
+DETECTOR=/path/to/detector_config_new.json
+COMMON=(--input "$DATA" --model "$MODEL" --output-dir "$OUT" --gpu-ids 0 \
+        --limit 10 --dtype bfloat16 --max-new-tokens 4096 --temperature 0.7 --top-p 0.9)
+
+python -m rebuttal.measure_generation_cost "${COMMON[@]}" \
+  --methods neu aug-sup ssr rephrase --served-model Qwen3-14B \
+  --base-url http://localhost:8000/v1
+
+# Stop the vLLM server on GPU 0 before running RIGOR.
+CUDA_VISIBLE_DEVICES=0 python -m rebuttal.measure_generation_cost "${COMMON[@]}" \
+  --methods rigor --device cuda:0 --model-key Qwen3-14B-math \
+  --detector-config "$DETECTOR"
+```
+
+NEU uses the same privileged prompt as RIGOR with unconstrained generation.
+AUG-SUP and SSR use their existing reasoning, parse-retry, and answer-generation
+steps. Rephrase includes initial generation and both applicable rewrites. The
+structured baselines disable native thinking by default. Set decoding options
+and per-call caps to match the experiment being reported.
+
+The output directory contains per-sample JSONL, a JSON summary for each method,
+and `comparison.csv` for matching runs. The timed region includes prompt
+construction by each method, generation, repair, and parsing where applicable.
+Model initialization and warm-up are measured outside the timed samples. Failed
+samples are recorded and excluded from the mean latency, with completion counts
+shown in the table. NVML samples total resident VRAM every 20 ms by default,
+including vLLM's reserved memory. Peak VRAM across GPUs is the largest
+simultaneous sum of device usage. The reports also record the largest increase
+above the pre-sample reading. Sampling can miss peaks shorter than the polling
+interval.
+
+These timings cover generation. Report detector calibration and judge
+annotation separately as one-time setup costs for each setting.
