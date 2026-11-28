@@ -195,3 +195,12 @@ with `--detector-config`. The existing model keys select the domain.
 Each config stores named regexes under `rules`. The detector checks them
 case-insensitively at word boundaries in the latest decoded token suffix.
 Exact-phrase configs and handwritten regex configs use the same repair loop.
+
+## Inspect Repair Examples
+
+Open `rebuttal/inspect_repair_examples.ipynb` and set the question, answer,
+model, detector config, and decoding settings in the configuration cell.
+For each RIGOR repair, the notebook shows the rejected region in red and the
+corresponding region of the actual repaired output in green. It includes up
+to `window_size + 10` additional tokens on each side. The before continuation
+is generated from the rejected candidate at that event's original prefix.
