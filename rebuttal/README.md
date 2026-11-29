@@ -257,5 +257,12 @@ above the pre-sample reading. Sampling can miss short peaks, so the benchmark
 also records peak PyTorch tensor memory. On multiple GPUs, the CSV's
 `peak_torch_allocated_one_gpu_gib` is the largest per-device peak.
 
+Token averages exclude warm-up and failed samples. `mean_accepted_tokens` is
+the mean final sequence length for RIGOR and NEU. `mean_generated_tokens`
+includes RIGOR's discarded tokens and all baseline stages, including retries
+and rewrites. Both count generated special tokens such as EOS, but exclude
+prompt tokens and tokens replayed to rebuild or synchronize KV caches. Both
+averages appear in the JSON summaries and `comparison.csv`.
+
 These timings cover generation. Report detector calibration and judge
 annotation separately as one-time setup costs for each setting.

@@ -159,6 +159,9 @@ def write_summary(output_dir, method, rows, metadata):
             max(row["peak_torch_allocated_per_gpu_gib"]) for row in rows
         ),
     }
+    for field in ("accepted_tokens", "generated_tokens"):
+        counts = [row[field] for row in ok if field in row]
+        summary[f"mean_{field}"] = mean(counts) if counts else None
     path = output_dir / f"{method}_summary.json"
     path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     latency = f"{summary['mean_seconds']:.2f} s/sample" if times else "no successful samples"
@@ -171,7 +174,8 @@ def write_comparison(output_dir, reference):
               "memory_poll_ms", "max_new_tokens_per_call", "temperature", "top_p", "top_k", "seed",
               "warmup_n", "backend", "torch_version", "transformers_version")
     columns = ("method", "backend", "requested_n", "completed_n", "mean_seconds", "median_seconds",
-               "std_seconds", "peak_vram_gib", "peak_above_pre_sample_gib", "peak_torch_allocated_one_gpu_gib")
+               "std_seconds", "mean_accepted_tokens", "mean_generated_tokens", "peak_vram_gib",
+               "peak_above_pre_sample_gib", "peak_torch_allocated_one_gpu_gib")
     with (output_dir / "comparison.csv").open("w", encoding="utf-8", newline="") as output:
         writer = csv.DictWriter(output, fieldnames=columns, extrasaction="ignore")
         writer.writeheader()
@@ -194,7 +198,10 @@ async def run_method(method, args, memory, devices, model, tokenizer, detector, 
         async def generate(sample):
             generator = LeakageSafeGenerator(model=model, tokenizer=tokenizer, detector=detector, decode=decode)
             result = generator.generate(**sample["prompts"], include_unfixed=False, show_progress=False)
-            return {"accepted_tokens": len(result["token_ids"]), "repair_events": len(result["repair_events"])}
+            accepted = len(result["token_ids"])
+            repairs = result["repair_events"]
+            discarded = sum(len(event["removed_token_ids"]) for event in repairs)
+            return {"accepted_tokens": accepted, "generated_tokens": accepted + discarded, "repair_events": len(repairs)}
     else:
         async def generate(sample):
             client = TransformersCompletion(model, tokenizer)
@@ -205,7 +212,11 @@ async def run_method(method, args, memory, devices, model, tokenizer, detector, 
                     raise ValueError("The baseline returned no usable output.")
             except Exception as exc:
                 return {"error": f"{type(exc).__name__}: {exc}", "generation_calls": client.calls}
-            return {"generation_calls": client.calls}
+            generated = sum(call["completion_tokens"] for call in client.calls)
+            details = {"generation_calls": client.calls, "generated_tokens": generated}
+            if method == "neu":
+                details["accepted_tokens"] = generated
+            return details
 
     # Release allocator reservations left by the preceding method before warming this one.
     torch.cuda.empty_cache()

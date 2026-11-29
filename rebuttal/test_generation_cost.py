@@ -137,7 +137,7 @@ def test_all_methods_share_one_transformers_model(tmp_path, monkeypatch):
 
         def generate(self, **kwargs):
             assert kwargs["include_unfixed"] is False
-            return {"token_ids": [42, 0], "repair_events": [{}]}
+            return {"token_ids": [42, 0], "repair_events": [{"removed_token_ids": [8, 9]}]}
 
     source = tmp_path / "samples.jsonl"
     source.write_text(json.dumps({"question": "Two plus two?", "ground_truth": "4", "sample_index": 23}) + "\n")
@@ -172,3 +172,22 @@ def test_all_methods_share_one_transformers_model(tmp_path, monkeypatch):
         rows = list(csv.DictReader(output))
     assert [row["method"] for row in rows] == list(cost.METHODS)
     assert all(row["backend"] == "transformers/eager" for row in rows)
+    assert [float(row["mean_generated_tokens"]) for row in rows] == [5, 6, 4, 9, 4]
+    assert [row["mean_accepted_tokens"] for row in rows] == ["5", "", "", "", "2"]
+
+
+def test_token_averages_exclude_failed_samples(tmp_path, monkeypatch):
+    monkeypatch.setattr(cost, "write_comparison", lambda *args: None)
+    base = {
+        "wall_seconds": 1, "peak_vram_gib": 1, "peak_vram_above_pre_sample_gib": 0,
+        "peak_torch_allocated_per_gpu_gib": [1],
+    }
+    rows = [
+        {**base, "error": None, "accepted_tokens": 3, "generated_tokens": 6},
+        {**base, "error": None, "accepted_tokens": 4, "generated_tokens": 9},
+        {**base, "error": "failed", "accepted_tokens": 0, "generated_tokens": 0},
+    ]
+    cost.write_summary(tmp_path, "rigor", rows, {})
+    result = json.loads((tmp_path / "rigor_summary.json").read_text())
+    assert result["mean_accepted_tokens"] == 3.5
+    assert result["mean_generated_tokens"] == 7.5
