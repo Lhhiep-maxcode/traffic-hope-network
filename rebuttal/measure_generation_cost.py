@@ -24,7 +24,8 @@ from .gpu_memory import GIB, GpuMemory
 from .transformers_completion import TransformersCompletion
 
 
-METHODS = ("neu", "aug-sup", "ssr", "rephrase", "rigor")
+DEFAULT_METHODS = ("neu", "aug-sup", "ssr", "rephrase", "rigor")
+METHODS = (*DEFAULT_METHODS, "standard")
 WARMUP = {"question": "Explain why the sum of 11 and 6 is odd.", "ground_truth": "17"}
 
 
@@ -32,7 +33,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
-    parser.add_argument("--methods", nargs="+", choices=METHODS, default=METHODS)
+    parser.add_argument("--methods", "--method", nargs="+", choices=METHODS, default=DEFAULT_METHODS)
     parser.add_argument("--model", required=True, help="Local checkpoint or HF model ID used for this comparison.")
     parser.add_argument("--tokenizer", help="Defaults to --model.")
     parser.add_argument("--model-key")
@@ -55,7 +56,7 @@ def parse_args():
     parser.add_argument("--top-p", type=float, default=0.9)
     parser.add_argument("--top-k", type=int, default=0)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--disable-thinking", action="store_true", help="Disable native thinking for NEU, Rephrase, and RIGOR.")
+    parser.add_argument("--disable-thinking", action="store_true", help="Disable native thinking for NEU, Rephrase, RIGOR, and standard.")
     parser.add_argument("--structured-thinking", action="store_true", help="Enable native thinking for AUG-SUP and SSR.")
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
@@ -111,11 +112,12 @@ async def generate_baseline(method, client, args, tokenizer, sample):
     semaphore = asyncio.Semaphore(1)
     baseline_args = SimpleNamespace(**vars(args))
     baseline_args.enable_thinking = args.structured_thinking
-    if method in ("neu", "rephrase"):
+    if method in ("neu", "standard", "rephrase"):
         rephrase.semaphore = semaphore
-    if method == "neu":
+    if method in ("neu", "standard"):
+        prompt_key = "privileged_prompt" if method == "neu" else "clean_prompt"
         return await rephrase.complete(
-            client, baseline_args, [{"role": "user", "content": sample["prompts"]["privileged_prompt"]}],
+            client, baseline_args, [{"role": "user", "content": sample["prompts"][prompt_key]}],
             args.max_new_tokens, args.temperature, enable_thinking=not args.disable_thinking,
             sampling=args.temperature > 0,
         )
@@ -214,7 +216,7 @@ async def run_method(method, args, memory, devices, model, tokenizer, detector, 
                 return {"error": f"{type(exc).__name__}: {exc}", "generation_calls": client.calls}
             generated = sum(call["completion_tokens"] for call in client.calls)
             details = {"generation_calls": client.calls, "generated_tokens": generated}
-            if method == "neu":
+            if method in ("neu", "standard"):
                 details["accepted_tokens"] = generated
             return details
 

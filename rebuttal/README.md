@@ -243,7 +243,11 @@ reasoning and final answer when present. The four baselines use
 Eager attention is shared, but only RIGOR requests attention weights. The
 structured baselines disable native thinking by default. Set decoding options
 and per-call caps to match the experiment being reported. Use
-`--methods neu aug-sup ssr rephrase rigor` to specify an order or a subset.
+`--method` (or `--methods`) to choose which methods to run. For example,
+`--method rigor standard` compares RIGOR with question-only generation.
+`standard` uses a single `model.generate()` call on the clean prompt with no
+privileged answer, detector, or repair. It is opt-in, and needs no detector
+config when run by itself.
 
 The output directory contains per-sample JSONL, a JSON summary for each method,
 and `comparison.csv` for matching runs. The timed region includes prompt
@@ -258,7 +262,7 @@ also records peak PyTorch tensor memory. On multiple GPUs, the CSV's
 `peak_torch_allocated_one_gpu_gib` is the largest per-device peak.
 
 Token averages exclude warm-up and failed samples. `mean_accepted_tokens` is
-the mean final sequence length for RIGOR and NEU. `mean_generated_tokens`
+the mean final sequence length for RIGOR, NEU, and standard. `mean_generated_tokens`
 includes RIGOR's discarded tokens and all baseline stages, including retries
 and rewrites. Both count generated special tokens such as EOS, but exclude
 prompt tokens and tokens replayed to rebuild or synchronize KV caches. Both

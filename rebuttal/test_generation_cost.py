@@ -1,6 +1,7 @@
 import asyncio
 import csv
 import json
+import sys
 from types import SimpleNamespace
 
 import torch
@@ -63,6 +64,7 @@ def test_split_thinking_handles_special_tokens_and_truncation():
 def test_all_methods_share_one_transformers_model(tmp_path, monkeypatch):
     tokenizer = Tokenizer()
     tokenizer.tokens = dict(tokenizer.tokens)
+    plain_prompts = []
 
     class Model:
         device = torch.device("cpu")
@@ -100,6 +102,7 @@ def test_all_methods_share_one_transformers_model(tmp_path, monkeypatch):
                     suffix = [5, 0]
                 else:
                     assert tokenizer.enable_thinking
+                    plain_prompts.append(messages[0]["content"])
                     suffix = [1, 3, 2, 4, 0]
             return torch.cat((input_ids, torch.tensor([suffix])), dim=1)
 
@@ -161,7 +164,7 @@ def test_all_methods_share_one_transformers_model(tmp_path, monkeypatch):
     assert asyncio.run(cost.run(args))
     assert loads == ["eager"]
 
-    for method, requests in {"neu": 1, "aug-sup": 3, "ssr": 2, "rephrase": 3, "rigor": 0}.items():
+    for method, requests in {"neu": 1, "aug-sup": 3, "ssr": 2, "rephrase": 3, "rigor": 0, "standard": 1}.items():
         result = json.loads((args.output_dir / f"{method}_samples.jsonl").read_text())
         assert result["sample_index"] == 23
         assert result["error"] is None and result["peak_vram_gib"] == 1
@@ -172,8 +175,18 @@ def test_all_methods_share_one_transformers_model(tmp_path, monkeypatch):
         rows = list(csv.DictReader(output))
     assert [row["method"] for row in rows] == list(cost.METHODS)
     assert all(row["backend"] == "transformers/eager" for row in rows)
-    assert [float(row["mean_generated_tokens"]) for row in rows] == [5, 6, 4, 9, 4]
-    assert [row["mean_accepted_tokens"] for row in rows] == ["5", "", "", "", "2"]
+    assert [float(row["mean_generated_tokens"]) for row in rows] == [5, 6, 4, 9, 4, 5]
+    assert [row["mean_accepted_tokens"] for row in rows] == ["5", "", "", "", "2", "5"]
+    assert plain_prompts[1] == "Two plus two? Given the ground truth answer is 4."
+    assert plain_prompts[-1] == "Two plus two?"
+
+
+def test_method_alias_selects_rigor_and_standard(monkeypatch):
+    monkeypatch.setattr(sys, "argv", [
+        "benchmark", "--method", "rigor", "standard", "--detector-config", "config.json",
+        "--input", "data.jsonl", "--output-dir", "results", "--model", "toy", "--gpu-ids", "0",
+    ])
+    assert cost.parse_args().methods == ["rigor", "standard"]
 
 
 def test_token_averages_exclude_failed_samples(tmp_path, monkeypatch):
